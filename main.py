@@ -222,8 +222,7 @@ async def api_state(user_id: int, username: str = "Игрок"):
     user, _ = get_user(user_id, username)
     ref_link = f"https://t.me{BOT_USERNAME}?start=ref_{user_id}" if BOT_USERNAME else f"https://t.me_{user_id}"
     return {"user": user, "online": get_online_count(), "drops": live_drops, "ref_link": ref_link, "is_admin": user_id == ADMIN_ID}
-
-@app.post("/api/create_stars_invoice")
+    @app.post("/api/create_stars_invoice")
 async def api_create_stars_invoice(data: dict):
     user_id = int(data.get("user_id", 1))
     stars = int(data.get("stars", 100))
@@ -231,21 +230,13 @@ async def api_create_stars_invoice(data: dict):
     user, _ = get_user(user_id)
     inv_id = len(invoices_db) + 1001
     rub_est = round(stars * STAR_TO_RUB, 2)
-
     inv = {"id": inv_id, "user_id": user_id, "username": user["username"], "uc": uc, "stars": stars, "rub": rub_est, "status": "pending", "time": time.strftime("%H:%M")}
     invoices_db.insert(0, inv)
-
     try:
-                link = await bot.create_invoice_link(
-            title=f"Пополнение {uc} UC — FOUNDER CASE",
-            description=f"Конвертация {stars} Telegram Stars в {uc} игровых UC",
-            payload=f"stars_{inv_id}_{user_id}_{uc}",
-            currency="XTR",
-            prices=[LabeledPrice(label=f"{uc} UC", amount=stars)]
-        )
+        link = await bot.create_invoice_link(title=f"Пополнение {uc} UC", description=f"Конвертация {stars} Stars в {uc} UC", payload=f"stars_{inv_id}_{user_id}_{uc}", provider_token="", currency="XTR", prices=[LabeledPrice(label=f"{uc} UC", amount=stars)])
         return {"invoice_link": link, "invoice_id": inv_id}
-except Exception as e:
-        return JSONResponse({"error": f"Ошибка создания счёта Stars: {str(e)}"}, status_code=400)
+    except Exception as e:
+        return JSONResponse({"error": f"Ошибка Stars: {str(e)}"}, status_code=400)
 
 @app.post("/api/create_rub_invoice")
 async def api_create_rub_invoice(data: dict):
@@ -254,33 +245,12 @@ async def api_create_rub_invoice(data: dict):
     uc = int(round(rub * RUB_TO_UC))
     user, _ = get_user(user_id)
     inv_id = len(invoices_db) + 1001
-
-    inv = {
-        "id": inv_id,
-        "user_id": user_id,
-        "username": user["username"],
-        "uc": uc,
-        "stars": 0,
-        "rub": rub,
-        "method": "СБП / Карта (Менеджер)",
-        "status": "pending",
-        "time": time.strftime("%H:%M")
-    }
+    inv = {"id": inv_id, "user_id": user_id, "username": user["username"], "uc": uc, "stars": 0, "rub": rub, "status": "pending", "time": time.strftime("%H:%M")}
     invoices_db.insert(0, inv)
-
     try:
-        await bot.send_message(
-            ADMIN_ID,
-            f"💳 **Заявка на оплату по СБП / Карте #{inv_id}**\n"
-            f"Игрок: @{user['username']} (ID: `{user_id}`)\n"
-            f"Сумма к оплате: **{rub} ₽**\n"
-            f"К зачислению: **{uc} UC**\n"
-            f"После проверки чека подтверди инвойс в Админ-панели.",
-            parse_mode="Markdown"
-        )
+        await bot.send_message(ADMIN_ID, f"💳 **Заявка СБП/Карта #{inv_id}**\nИгрок: @{user['username']} (`{user_id}`)\nСумма: **{rub} ₽** -> **{uc} UC**", parse_mode="Markdown")
     except Exception:
         pass
-
     msg_text = f"Здравствуйте! Хочу оплатить инвойс #{inv_id} на {rub} ₽ ({uc} UC) в FOUNDER CASE."
     return {"invoice": inv, "manager_username": MANAGER_USERNAME, "msg_text": msg_text}
 
@@ -291,7 +261,7 @@ async def api_open_case(data: dict):
     user, _ = get_user(user_id)
     case = next((c for c in CASES if c["id"] == case_id), None)
     if not case or user["balance"] < case["price"]:
-        return JSONResponse({"error": "Недостаточно UC. Пополните звёздами или через менеджера!"}, status_code=400)
+        return JSONResponse({"error": "Недостаточно UC"}, status_code=400)
     user["balance"] -= case["price"]
     available_skins = [s for s in SKINS if s["id"] in case["items"]]
     weights = [15000 / s["price"] for s in available_skins]
@@ -308,7 +278,7 @@ async def api_upgrade(data: dict):
     user, _ = get_user(user_id)
     target_skin = next((s for s in SKINS if s["id"] == target_skin_id), None)
     if not target_skin or bet_amount <= 0 or user["balance"] < bet_amount:
-        return JSONResponse({"error": "Неверная сумма ставки или мало UC"}, status_code=400)
+        return JSONResponse({"error": "Ошибка ставки или баланса"}, status_code=400)
     chance = min(80.0, round((bet_amount / target_skin["price"]) * 90, 2))
     user["balance"] -= bet_amount
     roll = random.uniform(0, 100)
@@ -336,13 +306,11 @@ async def api_withdraw(data: dict):
     method = data.get("method", "PUBG ID")
     requisites = str(data.get("requisites", "")).strip()
     user, _ = get_user(user_id)
-    if amount_uc < 660:
-        return JSONResponse({"error": "Минимальный вывод — от 660 UC"}, status_code=400)
-    if user["balance"] < amount_uc or not requisites:
-        return JSONResponse({"error": "Недостаточно UC или не указаны реквизиты"}, status_code=400)
+    if amount_uc < 660 or user["balance"] < amount_uc or not requisites:
+        return JSONResponse({"error": "Минимум 660 UC или неверные реквизиты"}, status_code=400)
     user["balance"] -= amount_uc
     user["withdrawn"] += amount_uc
-    rub_sum = round(amount_uc * UC_TO_RUB)
+    rub_sum = round(amount_uc * UC_TO_RUB, 2)
     req_id = len(withdrawals_db) + 501
     req = {"id": req_id, "user_id": user_id, "username": user["username"], "uc": amount_uc, "rub": rub_sum, "method": method, "requisites": requisites, "status": "pending", "time": time.strftime("%H:%M")}
     withdrawals_db.insert(0, req)
@@ -350,7 +318,7 @@ async def api_withdraw(data: dict):
         await bot.send_message(ADMIN_ID, f"📤 **Заявка на вывод #{req_id}**\nИгрок: @{user['username']} (`{user_id}`)\nСумма: **{amount_uc} UC** ({rub_sum} ₽)\nСпособ: **{method}**\nРеквизиты: `{requisites}`", parse_mode="Markdown")
     except Exception:
         pass
-    return {"balance": user["balance"], "message": f"Заявка #{req_id} на {amount_uc} UC отправлена!"}
+    return {"balance": user["balance"], "message": f"Заявка #{req_id} отправлена!"}
 
 @app.get("/api/admin/{admin_id}")
 async def api_admin(admin_id: int):
@@ -360,12 +328,8 @@ async def api_admin(admin_id: int):
     paid_stars = sum(i.get("stars", 0) for i in invoices_db if i["status"] == "paid")
     paid_rub = sum(i["rub"] for i in invoices_db if i["status"] == "paid")
     wd_uc = sum(w["uc"] for w in withdrawals_db if w["status"] == "done")
-    profit_rub = round(paid_rub - (wd_uc * UC_TO_RUB))
-    return {
-        "stats": {"users_count": len(users_db), "paid_uc": paid_uc, "paid_stars": paid_stars, "paid_rub": paid_rub, "wd_uc": wd_uc, "profit_rub": profit_rub},
-        "invoices": invoices_db[:30],
-        "withdrawals": withdrawals_db[:30]
-    }
+    profit_rub = round(paid_rub - (wd_uc * UC_TO_RUB), 2)
+    return {"stats": {"users_count": len(users_db), "paid_uc": paid_uc, "paid_stars": paid_stars, "paid_rub": round(paid_rub, 2), "wd_uc": wd_uc, "profit_rub": profit_rub}, "invoices": invoices_db[:30], "withdrawals": withdrawals_db[:30]}
 
 @app.post("/api/admin/approve_invoice")
 async def api_approve_invoice(data: dict):
@@ -379,7 +343,7 @@ async def api_approve_invoice(data: dict):
         u["balance"] += inv["uc"]
         u["deposited"] += inv["uc"]
         try:
-            await bot.send_message(inv["user_id"], f"✅ Оплата по инвойсу **#{inv_id}** ({inv['rub']} ₽) подтверждена! Начислено **{inv['uc']} UC**.", parse_mode="Markdown")
+            await bot.send_message(inv["user_id"], f"✅ Инвойс **#{inv_id}** подтверждён! Начислено **{inv['uc']} UC**.", parse_mode="Markdown")
         except Exception:
             pass
     return {"ok": True}
@@ -393,7 +357,7 @@ async def api_complete_withdraw(data: dict):
     if req and req["status"] == "pending":
         req["status"] = "done"
         try:
-            await bot.send_message(req["user_id"], f"✅ Ваша заявка на вывод **#{req_id}** ({req['uc']} UC) выполнена!", parse_mode="Markdown")
+            await bot.send_message(req["user_id"], f"✅ Заявка на вывод **#{req_id}** ({req['uc']} UC) выполнена!", parse_mode="Markdown")
         except Exception:
             pass
     return {"ok": True}
@@ -401,4 +365,3 @@ async def api_complete_withdraw(data: dict):
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 8000))
     uvicorn.run(app, host="0.0.0.0", port=port)
-
