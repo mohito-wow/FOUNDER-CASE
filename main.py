@@ -222,7 +222,7 @@ async def api_state(user_id: int, username: str = "Игрок"):
     user, _ = get_user(user_id, username)
     ref_link = f"https://t.me{BOT_USERNAME}?start=ref_{user_id}" if BOT_USERNAME else f"https://t.me_{user_id}"
     return {"user": user, "online": get_online_count(), "drops": live_drops, "ref_link": ref_link, "is_admin": user_id == ADMIN_ID}
-    @app.post("/api/create_stars_invoice")
+@app.post("/api/create_stars_invoice")
 async def api_create_stars_invoice(data: dict):
     user_id = int(data.get("user_id", 1))
     stars = int(data.get("stars", 100))
