@@ -14,7 +14,7 @@ import uvicorn
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "")
 ADMIN_ID = 1840933144
-MANAGER_USERNAME = "твой_юзернейм_без_собачки"
+MANAGER_USERNAME = "@founder_support"
 
 STAR_TO_UC = 1.5
 RUB_TO_UC = 1.5
