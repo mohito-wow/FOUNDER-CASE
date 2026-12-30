@@ -243,7 +243,7 @@ async def api_create_stars_invoice(data: dict):
             currency="XTR",
             prices=[LabeledPrice(label=f"{uc} UC", amount=stars)]
         )
-        return {"invoice_link": link, "invoice_id": inv_id}
+    return {"invoice_link": link, "invoice_id": inv_id}
 except Exception as e:
         return JSONResponse({"error": f"Ошибка создания счёта Stars: {str(e)}"}, status_code=400)
 
