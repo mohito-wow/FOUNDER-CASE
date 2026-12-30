@@ -4,67 +4,84 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FOUNDER CASE</title>
-    <script src="https://telegram.org"></script>
+        <script src="https://telegram.org"></script>
     <style>
-        :root { --bg: #0f1012; --card: #17191d; --card-border: #262930; --accent: #f5c518; --accent-glow: rgba(245, 197, 24, 0.25); --text: #ffffff; --muted: #8a8f98; --mythic: #ff4655; --legendary: #f5c518; --epic: #a855f7; --rare: #3b82f6; --common: #6b7280; }
+        :root { --bg: #0f1012; --card: #17191d; --card-border: #262930; --accent: #f5c518; --accent-glow: rgba(245, 197, 24, 0.25); --text: #ffffff; --muted: #8a8f98; --mythic: #ff4655; --legendary: #f5c518; --epic: #a855f7; --rare: #3b82f6; --common: #6b7280; --green: #22c55e; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); padding-bottom: 85px; overflow-x: hidden; }
-        .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #131417; border-bottom: 1px solid #22252b; position: sticky; top: 0; z-index: 20; }
-        .logo { font-weight: 900; font-size: 17px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #131417; border-bottom: 1px solid #22252b; position: sticky; top: 0; z-index: 20; }
+        .logo { font-weight: 900; font-size: 16px; letter-spacing: 0.5px; }
         .logo span { color: var(--accent); }
-        .online { font-size: 11px; color: #4ade80; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.2); padding: 4px 8px; border-radius: 20px; font-weight: 600; }
-        .balance-box { background: var(--accent); color: #000; font-weight: 900; padding: 6px 12px; border-radius: 10px; font-size: 13px; box-shadow: 0 0 12px var(--accent-glow); }
-        .tab-content { display: none; padding: 16px; }
+        .online { font-size: 11px; color: #4ade80; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.2); padding: 4px 8px; border-radius: 20px; font-weight: 700; }
+        .bal-wrap { display: flex; align-items: center; gap: 6px; background: var(--accent); color: #000; font-weight: 900; padding: 5px 10px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+        .bal-plus { background: #000; color: var(--accent); width: 18px; height: 18px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .live-bar { display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px; background: #121316; border-bottom: 1px solid #1f2228; scrollbar-width: none; }
+        .live-bar::-webkit-scrollbar { display: none; }
+        .live-chip { flex: 0 0 auto; background: var(--card); border: 1px solid #282c34; border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 11px; }
+        .live-profit { color: var(--green); font-weight: 900; }
+        .tab-content { display: none; padding: 14px; }
         .tab-content.active { display: block; }
-        .wheel-container { position: relative; width: 240px; height: 240px; margin: 14px auto 20px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #1c1f26 0%, #0f1012 72%); border-radius: 50%; border: 1px solid #24272e; }
+        .wheel-container { position: relative; width: 220px; height: 220px; margin: 10px auto 16px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #1c1f26 0%, #0f1012 72%); border-radius: 50%; border: 1px solid #24272e; }
         .wheel-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
         .wheel-bg { fill: none; stroke: #22252c; stroke-width: 16; }
-        .wheel-progress { fill: none; stroke: var(--accent); stroke-width: 16; stroke-dasharray: 628; stroke-dashoffset: 628; transition: stroke-dashoffset 0.3s ease; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--accent-glow)); }
+        .wheel-progress { fill: none; stroke: var(--accent); stroke-width: 16; stroke-dasharray: 628; stroke-dashoffset: 628; transition: stroke-dashoffset 0.3s ease; stroke-linecap: round; }
         .pointer-wrap { position: absolute; width: 100%; height: 100%; top: 0; left: 0; transition: transform 3.5s cubic-bezier(0.15, 0.85, 0.25, 1); }
-        .pointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 20px solid var(--accent); filter: drop-shadow(0 0 8px var(--accent)); }
+        .pointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 20px solid var(--accent); }
         .wheel-center { position: absolute; text-align: center; }
-        .chance-val { font-size: 34px; font-weight: 900; color: var(--accent); line-height: 1; }
-        .chance-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-top: 4px; letter-spacing: 0.5px; }
-        .upgrade-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-        .slot-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px; text-align: center; min-height: 120px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
-        .slot-title { font-size: 11px; color: var(--muted); }
-        .slot-card input { width: 100%; background: #101114; border: 1px solid #2e323b; color: var(--accent); padding: 8px; border-radius: 8px; text-align: center; font-weight: 900; font-size: 16px; outline: none; }
-        .quick-bets { display: flex; gap: 4px; width: 100%; margin-top: 6px; }
+        .chance-val { font-size: 30px; font-weight: 900; color: var(--accent); }
+        .chance-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+        .upgrade-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .slot-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px; text-align: center; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+        .slot-card input { width: 100%; background: #101114; border: 1px solid #2e323b; color: var(--accent); padding: 7px; border-radius: 8px; text-align: center; font-weight: 900; font-size: 15px; outline: none; }
+        .quick-bets { display: flex; gap: 4px; width: 100%; margin-top: 5px; }
         .quick-btn { flex: 1; background: #23262e; border: none; color: #fff; font-size: 11px; font-weight: 700; padding: 5px 0; border-radius: 6px; cursor: pointer; }
-        .btn-main { width: 100%; background: var(--accent); color: #000; border: none; padding: 15px; border-radius: 14px; font-weight: 900; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 4px 15px var(--accent-glow); }
-        .btn-main:disabled { opacity: 0.5; box-shadow: none; }
-        .season-banner { background: linear-gradient(90deg, #1b2230 0%, #263147 50%, #1b2230 100%); border: 1px solid #33415c; border-radius: 12px; padding: 10px 14px; text-align: center; font-weight: 800; font-size: 13px; letter-spacing: 0.5px; margin-bottom: 16px; color: #e2e8f0; }
-        .section-title { font-size: 16px; font-weight: 900; text-transform: uppercase; margin: 18px 0 12px; letter-spacing: 0.5px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .item-card { background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid var(--card-border); position: relative; text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
-        .item-card.selected { border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); }
-        .badge { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #000; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 6px; }
-        .item-icon { font-size: 46px; margin: 12px 0 8px; }
-        .item-name { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
-        .item-sub { font-size: 10px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
-        .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 8px; border-top: 1px solid #22252c; }
-        .item-price { color: var(--accent); font-weight: 900; font-size: 13px; }
-        .case-price-pill { background: var(--accent); color: #000; font-weight: 900; font-size: 12px; padding: 5px 12px; border-radius: 20px; display: inline-block; margin: 4px auto 6px; }
-        .rarity { font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
-        .rarity-MYTHIC { background: rgba(255, 70, 85, 0.15); color: var(--mythic); border: 1px solid rgba(255, 70, 85, 0.3); }
-        .rarity-LEGENDARY { background: rgba(245, 197, 24, 0.15); color: var(--legendary); border: 1px solid rgba(245, 197, 24, 0.3); }
-        .rarity-EPIC { background: rgba(168, 85, 247, 0.15); color: var(--epic); border: 1px solid rgba(168, 85, 247, 0.3); }
-        .rarity-RARE { background: rgba(59, 130, 246, 0.15); color: var(--rare); border: 1px solid rgba(59, 130, 246, 0.3); }
-        .rarity-COMMON { background: rgba(107, 114, 128, 0.15); color: var(--common); border: 1px solid rgba(107, 114, 128, 0.3); }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #131417; border-top: 1px solid #22252b; display: flex; justify-content: space-around; padding: 10px 0 14px; z-index: 20; }
-        .nav-item { color: var(--muted); text-align: center; font-size: 11px; font-weight: 700; cursor: pointer; flex: 1; }
+        .btn-main { width: 100%; background: var(--accent); color: #000; border: none; padding: 14px; border-radius: 12px; font-weight: 900; font-size: 14px; text-transform: uppercase; cursor: pointer; }
+        .btn-main:disabled { opacity: 0.5; }
+        .btn-sec { width: 100%; background: #23262e; color: #fff; border: 1px solid #323642; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; margin-top: 8px; }
+        .section-title { font-size: 15px; font-weight: 900; text-transform: uppercase; margin: 16px 0 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .item-card { background: var(--card); border-radius: 14px; padding: 10px; border: 1px solid var(--card-border); position: relative; text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+        .item-card.selected { border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+        .badge { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #000; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 5px; }
+        .item-icon { font-size: 40px; margin: 8px 0 6px; }
+        .item-name { font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+        .item-sub { font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+        .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid #22252c; }
+        .item-price { color: var(--accent); font-weight: 900; font-size: 12px; }
+        .case-price-pill { background: var(--accent); color: #000; font-weight: 900; font-size: 12px; padding: 4px 12px; border-radius: 20px; display: inline-block; margin: 4px auto; }
+        .rarity { font-size: 8px; font-weight: 900; padding: 2px 5px; border-radius: 4px; text-transform: uppercase; }
+        .rarity-MYTHIC { background: rgba(255,70,85,0.15); color: var(--mythic); }
+        .rarity-LEGENDARY { background: rgba(245,197,24,0.15); color: var(--legendary); }
+        .rarity-EPIC { background: rgba(168,85,247,0.15); color: var(--epic); }
+        .rarity-RARE { background: rgba(59,130,246,0.15); color: var(--rare); }
+        .rarity-COMMON { background: rgba(107,114,128,0.15); color: var(--common); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #131417; border-top: 1px solid #22252b; display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 20; }
+        .nav-item { color: var(--muted); text-align: center; font-size: 10px; font-weight: 700; cursor: pointer; flex: 1; }
         .nav-item.active { color: var(--accent); }
-        .nav-icon { font-size: 20px; display: block; margin-bottom: 3px; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 50; align-items: center; justify-content: center; padding: 20px; }
-        .modal-box { background: var(--card); border: 2px solid var(--accent); border-radius: 18px; padding: 24px; text-align: center; width: 100%; max-width: 320px; }
-        .empty-msg { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 32px 16px; font-size: 13px; }
+        .nav-icon { font-size: 19px; display: block; margin-bottom: 2px; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+        .modal-box { background: var(--card); border: 1px solid #30343e; border-radius: 18px; padding: 20px; text-align: center; width: 100%; max-width: 340px; max-height: 85vh; overflow-y: auto; }
+        .form-input { width: 100%; background: #101114; border: 1px solid #2e323b; color: #fff; padding: 11px; border-radius: 10px; font-size: 14px; margin-bottom: 10px; outline: none; }
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+        .stat-card { background: var(--card); border: 1px solid #262930; padding: 10px; border-radius: 12px; }
+        .stat-val { font-size: 17px; font-weight: 900; color: var(--accent); }
+        .admin-row { background: var(--card); border: 1px solid #262930; padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 12px; text-align: left; }
+        .ref-box { background: var(--card); border: 1px solid #262930; border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 14px; }
+        .ref-link-field { background: #101114; border: 1px dashed var(--accent); color: var(--accent); padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 700; word-break: break-all; margin: 10px 0; }
     </style>
 </head>
 <body>
     <div class="header">
-        <div class="logo">FOUNDER <span>CASE</span> 🪂</div>
-        <div class="online">● 1 482</div>
-        <div class="balance-box" id="balance">1 000 UC</div>
+        <div class="logo">FOUNDER <span>CASE</span></div>
+        <div class="online" id="online-count">● 1</div>
+        <div class="bal-wrap" onclick="openPayModal()">
+            <span id="balance">20 UC</span>
+            <span class="bal-plus">+</span>
+        </div>
+    </div>
+
+    <div class="live-bar" id="live-bar">
+        <div class="live-chip">🪂 Лента выигрышей появится после первых открытий</div>
     </div>
 
     <div id="tab-upgrade" class="tab-content active">
@@ -79,74 +96,175 @@
                 <div class="chance-lbl">Шанс апгрейда</div>
             </div>
         </div>
-
         <div class="upgrade-slots">
             <div class="slot-card">
-                <div class="slot-title">Ваша ставка (UC)</div>
-                <input type="number" id="bet-input" value="200" min="10" oninput="recalcChance()">
+                <div style="font-size:11px; color:var(--muted)">Ставка (UC)</div>
+                <input type="number" id="bet-input" value="10" min="5" oninput="recalcChance()">
                 <div class="quick-bets">
+                    <button class="quick-btn" onclick="addBet(10)">+10</button>
                     <button class="quick-btn" onclick="addBet(50)">+50</button>
-                    <button class="quick-btn" onclick="addBet(100)">+100</button>
                     <button class="quick-btn" onclick="setMaxBet()">Max</button>
                 </div>
             </div>
             <div class="slot-card" id="target-slot"></div>
         </div>
-
         <button class="btn-main" id="upgrade-btn" onclick="doUpgrade()">АПГРЕЙД</button>
-        <div class="section-title">Выберите цель апгрейда</div>
+        <div class="section-title">Скины PUBG для апгрейда</div>
         <div class="grid" id="upgrade-skins-grid"></div>
     </div>
 
     <div id="tab-cases" class="tab-content">
-        <div class="season-banner">❄️ СЕЗОННЫЕ АИРДРОПЫ FOUNDER CASE</div>
-        <div class="section-title">Аирдропы и Кейсы</div>
+        <div class="section-title" style="margin-top:0;">Аирдропы и Кейсы PUBG</div>
         <div class="grid" id="cases-grid"></div>
     </div>
 
+    <div id="tab-friends" class="tab-content">
+        <div class="ref-box">
+            <div style="font-size:36px; margin-bottom:6px;">🎁</div>
+            <h3 style="margin-bottom:6px;">Приглашай друзей = +5 UC</h3>
+            <p style="font-size:12px; color:var(--muted);">За каждого друга, который перейдёт по твоей ссылке и запустит бота, ты получишь <b>+5 халявных UC</b> на баланс!</p>
+            <div class="ref-link-field" id="ref-link-text">Загрузка ссылки...</div>
+            <button class="btn-main" onclick="shareRefLink()">📲 ОТПРАВИТЬ ДРУГУ В TELEGRAM</button>
+            <button class="btn-sec" onclick="copyRefLink()">📋 Скопировать ссылку</button>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div style="font-size:11px; color:var(--muted);">Приглашено друзей</div>
+                <div class="stat-val" id="ref-count">0</div>
+            </div>
+            <div class="stat-card">
+                <div style="font-size:11px; color:var(--muted);">Заработано UC</div>
+                <div class="stat-val" id="ref-earned">0 UC</div>
+            </div>
+        </div>
+    </div>
+
     <div id="tab-inv" class="tab-content">
+        <div style="background:var(--card); border:1px solid #262930; border-radius:14px; padding:12px; margin-bottom:14px;">
+            <div style="font-size:12px; color:var(--muted);">Доступно к выводу (минимум 660 UC):</div>
+            <div style="font-size:20px; font-weight:900; color:var(--accent); margin:4px 0 10px;" id="inv-bal">20 UC</div>
+            <button class="btn-main" onclick="openWithdrawModal()">💸 ВЫВЕСТИ UC / НА КАРТУ</button>
+        </div>
         <div class="section-title">Ваш инвентарь</div>
         <div class="grid" id="inv-grid"></div>
     </div>
 
+    <div id="tab-admin" class="tab-content">
+        <div class="section-title" style="margin-top:0;">📊 Статистика и Прибыль</div>
+        <div class="stat-grid" id="admin-stats"></div>
+        <div class="section-title">📤 Заявки на вывод</div>
+        <div id="admin-withdrawals"></div>
+        <div class="section-title">🧾 Инвойсы пополнения</div>
+        <div id="admin-invoices"></div>
+    </div>
+
     <div class="modal" id="result-modal">
         <div class="modal-box">
-            <h2 id="modal-title" style="margin-bottom:10px;"></h2>
-            <div id="modal-icon" style="font-size:60px; margin:10px 0;"></div>
-            <div id="modal-desc" style="color:var(--muted); margin-bottom:20px;"></div>
-            <button class="btn-main" onclick="closeModal()">ЗАБРАТЬ</button>
+            <h3 id="modal-title" style="margin-bottom:8px;"></h3>
+            <div id="modal-icon" style="font-size:56px; margin:10px 0;"></div>
+            <div id="modal-desc" style="color:var(--muted); font-size:13px; margin-bottom:18px;"></div>
+            <button class="btn-main" onclick="closeModal('result-modal')">ЗАБРАТЬ</button>
+        </div>
+    </div>
+
+    <div class="modal" id="pay-modal">
+        <div class="modal-box">
+            <h3 style="margin-bottom:6px;">💎 Пополнение UC</h3>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Выберите пакет UC для пополнения</p>
+            <div class="grid" style="margin-bottom:12px;">
+                <div class="item-card" onclick="createInvoice(60, 85)"><div class="item-price">60 UC</div><div class="item-sub">85 ₽</div></div>
+                <div class="item-card" onclick="createInvoice(325, 420)"><div class="item-price">325 UC</div><div class="item-sub">420 ₽</div></div>
+                <div class="item-card" onclick="createInvoice(660, 820)"><div class="item-price">660 UC</div><div class="item-sub">820 ₽</div></div>
+                <div class="item-card" onclick="createInvoice(1800, 2150)"><div class="item-price">1 800 UC</div><div class="item-sub">2 150 ₽</div></div>
+            </div>
+            <button class="btn-sec" onclick="closeModal('pay-modal')">Закрыть</button>
+        </div>
+    </div>
+
+    <div class="modal" id="wd-modal">
+        <div class="modal-box">
+            <h3 style="margin-bottom:6px;">💸 Вывод средств</h3>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Минимум 660 UC (1 UC = 1.25 ₽)</p>
+            <select id="wd-method" class="form-input">
+                <option value="PUBG ID">На аккаунт PUBG (по ID)</option>
+                <option value="Банковская карта (RUB)">На банковскую карту (Рубли)</option>
+            </select>
+            <input type="number" id="wd-amount" class="form-input" placeholder="Сумма UC (от 660)" value="660" min="660">
+            <input type="text" id="wd-req" class="form-input" placeholder="Ваш PUBG ID или номер карты">
+            <button class="btn-main" onclick="submitWithdraw()">ОТПРАВИТЬ ЗАЯВКУ</button>
+            <button class="btn-sec" onclick="closeModal('wd-modal')">Отмена</button>
         </div>
     </div>
 
     <div class="bottom-nav">
         <div class="nav-item active" onclick="switchTab('upgrade', this)"><span class="nav-icon">⏫</span>Апгрейд</div>
         <div class="nav-item" onclick="switchTab('cases', this)"><span class="nav-icon">📦</span>Паки</div>
+        <div class="nav-item" onclick="switchTab('friends', this)"><span class="nav-icon">👥</span>Друзья</div>
         <div class="nav-item" onclick="switchTab('inv', this)"><span class="nav-icon">🎒</span>Инвентарь</div>
+        <div class="nav-item" id="nav-admin" style="display:none;" onclick="switchTab('admin', this)"><span class="nav-icon">👑</span>Админ</div>
     </div>
-
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
-        const userId = tg.initDataUnsafe?.user?.id || 1;
-        const SKINS = {{ skins | tojson }};
-        const CASES = {{ cases | tojson }};
-        let currentBalance = 1000, selectedTarget = SKINS[0], currentRotation = 0;
+        const tgUser = tg.initDataUnsafe?.user || {};
+        const userId = tgUser.id || 1840933144;
+        const username = tgUser.username || tgUser.first_name || "Игрок";
 
-        async function loadUser() {
-            const res = await fetch(`/api/user/${userId}`);
-            updateUI(await res.json());
+        const SKINS = __SKINS_JSON__;
+        const CASES = __CASES_JSON__;
+        let currentBalance = 20, selectedTarget = SKINS[0], currentRotation = 0, myRefLink = "";
+
+        async function loadState() {
+            const res = await fetch(`/api/state/${userId}?username=${encodeURIComponent(username)}`);
+            const data = await res.json();
+            document.getElementById('online-count').innerText = `● ${data.online}`;
+            if (data.is_admin) document.getElementById('nav-admin').style.display = 'block';
+            myRefLink = data.ref_link;
+            document.getElementById('ref-link-text').innerText = myRefLink;
+            renderDrops(data.drops);
+            updateUI(data.user);
         }
-        function updateUI(data) {
-            currentBalance = Math.floor(data.balance);
-            document.getElementById('balance').innerText = `${currentBalance.toLocaleString('ru-RU')} UC`;
-            renderInventory(data.inventory);
+
+        function updateUI(user) {
+            currentBalance = Math.floor(user.balance);
+            const fmt = `${currentBalance.toLocaleString('ru-RU')} UC`;
+            document.getElementById('balance').innerText = fmt;
+            document.getElementById('inv-bal').innerText = fmt;
+            document.getElementById('ref-count').innerText = user.referrals || 0;
+            document.getElementById('ref-earned').innerText = `${user.ref_earned || 0} UC`;
+            renderInventory(user.inventory);
         }
-        function addBet(amount) {
-            const input = document.getElementById('bet-input');
-            input.value = Math.min(currentBalance, (parseFloat(input.value) || 0) + amount);
+
+        function copyRefLink() {
+            navigator.clipboard.writeText(myRefLink);
+            alert('Реферальная ссылка скопирована! Отправь её другу.');
+        }
+
+        function shareRefLink() {
+            const text = encodeURIComponent('🪂 Залетай в FOUNDER CASE! Забирай 20 халявных UC на открытие кейсов PUBG с M416 Ледник:');
+                        const url = `https://t.me{encodeURIComponent(myRefLink)}&text=${text}`;
+            tg.openTelegramLink(url);
+        }
+
+        function renderDrops(drops) {
+            if (!drops || !drops.length) return;
+            document.getElementById('live-bar').innerHTML = drops.map(d => `
+                <div class="live-chip">
+                    <span style="font-size:18px;">${d.img}</span>
+                    <div>
+                        <div style="font-weight:800;">${d.user} • ${d.skin}</div>
+                        <div class="live-profit">${d.profit >= 0 ? 'Окуп +' + d.profit + ' UC' : 'Дроп'}</div>
+                    </div>
+                </div>`).join('');
+        }
+
+        function addBet(val) {
+            const inp = document.getElementById('bet-input');
+            inp.value = Math.min(currentBalance, (parseFloat(inp.value) || 0) + val);
             recalcChance();
         }
         function setMaxBet() { document.getElementById('bet-input').value = currentBalance; recalcChance(); }
+
         function renderLists() {
             document.getElementById('upgrade-skins-grid').innerHTML = SKINS.map(s => `
                 <div class="item-card ${selectedTarget?.id === s.id ? 'selected' : ''}" onclick="selectTarget(${s.id})">
@@ -162,29 +280,32 @@
                 </div>`).join('');
             selectTarget(selectedTarget.id);
         }
+
         function renderInventory(inv) {
-            const iGrid = document.getElementById('inv-grid');
-            if (!inv.length) { iGrid.innerHTML = '<div class="empty-msg">Инвентарь пуст. Откройте аирдроп или сделайте апгрейд!</div>'; return; }
-            iGrid.innerHTML = inv.map((s, idx) => `
+            const g = document.getElementById('inv-grid');
+            if (!inv.length) { g.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:24px;">Инвентарь пуст</div>'; return; }
+            g.innerHTML = inv.map((s, idx) => `
                 <div class="item-card">
                     <div class="item-icon">${s.img}</div><div class="item-name">${s.name}</div>
-                    <div style="margin-bottom:8px;"><span class="rarity rarity-${s.rarity}">${s.rarity}</span></div>
-                    <button class="btn-main" style="padding:8px; font-size:11px; border-radius:10px;" onclick="sellItem(${idx})">Продать за ${s.price.toLocaleString('ru-RU')} UC</button>
+                    <button class="btn-main" style="padding:7px; font-size:11px; margin-top:6px;" onclick="sellItem(${idx})">Продать за ${s.price} UC</button>
                 </div>`).join('');
         }
+
         function selectTarget(id) {
             selectedTarget = SKINS.find(s => s.id === id);
-            document.getElementById('target-slot').innerHTML = `<div style="font-size:32px;">${selectedTarget.img}</div><div style="font-size:12px; font-weight:800;">${selectedTarget.name}</div><div style="display:flex; gap:6px; align-items:center;"><span class="rarity rarity-${selectedTarget.rarity}">${selectedTarget.rarity}</span><span style="font-size:11px; color:var(--accent); font-weight:800;">${selectedTarget.price.toLocaleString('ru-RU')} UC</span></div>`;
+            document.getElementById('target-slot').innerHTML = `<div style="font-size:28px;">${selectedTarget.img}</div><div style="font-size:11px; font-weight:800;">${selectedTarget.name}</div><div style="font-size:11px; color:var(--accent); font-weight:900;">${selectedTarget.price.toLocaleString('ru-RU')} UC</div>`;
             document.querySelectorAll('#upgrade-skins-grid .item-card').forEach((el, i) => el.classList.toggle('selected', SKINS[i].id === id));
             recalcChance();
         }
+
         function recalcChance() {
             const bet = parseFloat(document.getElementById('bet-input').value) || 0;
             if (!selectedTarget || bet <= 0) { document.getElementById('chance-text').innerText = '0%'; document.getElementById('wheel-arc').style.strokeDashoffset = 628; return; }
-            const chance = Math.min(80, ((bet / selectedTarget.price) * 92)).toFixed(1);
+            const chance = Math.min(80, ((bet / selectedTarget.price) * 90)).toFixed(1);
             document.getElementById('chance-text').innerText = `${chance}%`;
             document.getElementById('wheel-arc').style.strokeDashoffset = 628 - (628 * chance) / 100;
         }
+
         async function doUpgrade() {
             const btn = document.getElementById('upgrade-btn'), bet = parseFloat(document.getElementById('bet-input').value);
             btn.disabled = true;
@@ -194,25 +315,95 @@
             currentRotation += 1440 + ((data.roll / 100) * 360 - (currentRotation % 360));
             document.getElementById('pointer').style.transform = `rotate(${currentRotation}deg)`;
             setTimeout(() => {
-                updateUI(data); btn.disabled = false;
+                updateUI(data); renderDrops(data.drops); btn.disabled = false;
                 showModal(data.win ? '🎉 УСПЕШНЫЙ АПГРЕЙД!' : '💥 НЕ ПОВЕЗЛО', data.win ? data.target_skin.img : '💨', data.win ? `Вы выбили ${data.target_skin.name}` : `Выпало ${data.roll}% (нужно до ${data.chance}%)`);
             }, 3600);
         }
+
         async function openCase(caseId) {
             const res = await fetch('/api/open_case', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, case_id: caseId }) });
             const data = await res.json();
             if (data.error) return alert(data.error);
-            updateUI(data); showModal('📦 ДРОП ПОЛУЧЕН!', data.skin.img, `${data.skin.name} (${data.skin.price.toLocaleString('ru-RU')} UC)`);
+            updateUI(data); renderDrops(data.drops);
+            showModal('📦 ДРОП ПОЛУЧЕН!', data.skin.img, `${data.skin.name} (${data.skin.price.toLocaleString('ru-RU')} UC)`);
         }
+
         async function sellItem(index) {
             const res = await fetch('/api/sell', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, index }) });
             const data = await res.json();
             if (!data.error) updateUI(data);
         }
+
+        function openPayModal() { document.getElementById('pay-modal').style.display = 'flex'; }
+        function openWithdrawModal() {
+            if (currentBalance < 660) return alert('Минимальный вывод — от 660 UC!');
+            document.getElementById('wd-modal').style.display = 'flex';
+        }
+
+        async function createInvoice(uc, rub) {
+            const res = await fetch('/api/create_invoice', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, uc, rub }) });
+            const data = await res.json();
+            closeModal('pay-modal');
+            alert(`Инвойс #${data.invoice.id} на ${uc} UC (${rub} ₽) создан! Уведомление отправлено администратору.`);
+        }
+
+        async function submitWithdraw() {
+            const method = document.getElementById('wd-method').value;
+            const amount_uc = parseInt(document.getElementById('wd-amount').value);
+            const requisites = document.getElementById('wd-req').value;
+            const res = await fetch('/api/withdraw', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, amount_uc, method, requisites }) });
+            const data = await res.json();
+            if (data.error) return alert(data.error);
+            closeModal('wd-modal');
+            loadState();
+            alert(data.message);
+        }
+
+        async function loadAdmin() {
+            const res = await fetch(`/api/admin/${userId}`);
+            const data = await res.json();
+            if (data.error) return;
+            document.getElementById('admin-stats').innerHTML = `
+                <div class="stat-card"><div style="font-size:11px;color:var(--muted)">Прибыль</div><div class="stat-val">${data.stats.profit_rub} ₽</div></div>
+                <div class="stat-card"><div style="font-size:11px;color:var(--muted)">Закинули</div><div class="stat-val">${data.stats.paid_rub} ₽</div></div>
+                <div class="stat-card"><div style="font-size:11px;color:var(--muted)">Куплено UC</div><div class="stat-val">${data.stats.paid_uc} UC</div></div>
+                <div class="stat-card"><div style="font-size:11px;color:var(--muted)">Игроков</div><div class="stat-val">${data.stats.users_count}</div></div>`;
+            document.getElementById('admin-withdrawals').innerHTML = data.withdrawals.map(w => `
+                <div class="admin-row">
+                    <b>#${w.id}</b> • @${w.username} (ID: ${w.user_id})<br>
+                    Сумма: <b>${w.uc} UC (${w.rub} ₽)</b> • ${w.method}<br>
+                    Реквизиты: <code>${w.requisites}</code> • Статус: <b>${w.status}</b>
+                    ${w.status === 'pending' ? `<button class="btn-main" style="padding:6px;font-size:11px;margin-top:6px;" onclick="doneWd(${w.id})">Подтвердить вывод</button>` : ''}
+                </div>`).join('') || '<div style="color:var(--muted);font-size:12px;">Заявок пока нет</div>';
+            document.getElementById('admin-invoices').innerHTML = data.invoices.map(i => `
+                <div class="admin-row">
+                    <b>#${i.id}</b> • @${i.username} (ID: ${i.user_id}) • <b>${i.uc} UC (${i.rub} ₽)</b> • ${i.status}
+                    ${i.status === 'pending' ? `<button class="btn-main" style="padding:6px;font-size:11px;margin-top:6px;" onclick="approveInv(${i.id})">Зачислить ${i.uc} UC</button>` : ''}
+                </div>`).join('') || '<div style="color:var(--muted);font-size:12px;">Инвойсов пока нет</div>';
+        }
+
+        async function approveInv(inv_id) {
+            await fetch('/api/admin/approve_invoice', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ admin_id: userId, inv_id }) });
+            loadAdmin(); loadState();
+        }
+        async function doneWd(req_id) {
+            await fetch('/api/admin/complete_withdraw', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ admin_id: userId, req_id }) });
+            loadAdmin();
+        }
+
         function showModal(title, icon, desc) { document.getElementById('modal-title').innerText = title; document.getElementById('modal-icon').innerText = icon; document.getElementById('modal-desc').innerText = desc; document.getElementById('result-modal').style.display = 'flex'; }
-        function closeModal() { document.getElementById('result-modal').style.display = 'none'; }
-        function switchTab(tab, el) { document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); document.getElementById(`tab-${tab}`).classList.add('active'); el.classList.add('active'); }
-        renderLists(); loadUser();
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function switchTab(tab, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            el.classList.add('active');
+            if (tab === 'admin') loadAdmin();
+        }
+
+        renderLists();
+        loadState();
+        setInterval(loadState, 10000);
     </script>
 </body>
 </html>
