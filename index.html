@@ -4,107 +4,103 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FOUNDER CASE</title>
-        <script src="https://telegram.org"></script>
+    <script src="https://telegram.org"></script>
     <style>
-        :root { --bg: #0f1012; --card: #17191d; --card-border: #262930; --accent: #f5c518; --accent-glow: rgba(245, 197, 24, 0.25); --text: #ffffff; --muted: #8a8f98; --mythic: #ff4655; --legendary: #f5c518; --epic: #a855f7; --rare: #3b82f6; --common: #6b7280; --green: #22c55e; }
+        :root { --bg: #0b0c0e; --card: #15171c; --card-border: #252830; --accent: #f5c518; --accent-glow: rgba(245, 197, 24, 0.3); --text: #ffffff; --muted: #8a8f98; --mythic: #ff4655; --legendary: #f5c518; --epic: #a855f7; --rare: #3b82f6; --common: #6b7280; --green: #22c55e; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); padding-bottom: 85px; overflow-x: hidden; }
-        .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #131417; border-bottom: 1px solid #22252b; position: sticky; top: 0; z-index: 20; }
-        .logo { font-weight: 900; font-size: 16px; letter-spacing: 0.5px; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #111216; border-bottom: 1px solid #1f2229; position: sticky; top: 0; z-index: 20; }
+        .logo { font-weight: 900; font-size: 16px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 5px; }
         .logo span { color: var(--accent); }
         .online { font-size: 11px; color: #4ade80; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.2); padding: 4px 8px; border-radius: 20px; font-weight: 700; }
-        .bal-wrap { display: flex; align-items: center; gap: 6px; background: var(--accent); color: #000; font-weight: 900; padding: 5px 10px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+        .bal-wrap { display: flex; align-items: center; gap: 6px; background: var(--accent); color: #000; font-weight: 900; padding: 5px 10px; border-radius: 10px; font-size: 13px; cursor: pointer; box-shadow: 0 0 12px var(--accent-glow); }
         .bal-plus { background: #000; color: var(--accent); width: 18px; height: 18px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-        .live-bar { display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px; background: #121316; border-bottom: 1px solid #1f2228; scrollbar-width: none; }
+        .live-bar { display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px; background: #0f1014; border-bottom: 1px solid #1c1e24; scrollbar-width: none; }
         .live-bar::-webkit-scrollbar { display: none; }
-        .live-chip { flex: 0 0 auto; background: var(--card); border: 1px solid #282c34; border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 11px; }
+        .live-chip { flex: 0 0 auto; background: var(--card); border: 1px solid #262932; border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 11px; }
         .live-profit { color: var(--green); font-weight: 900; }
         .tab-content { display: none; padding: 14px; }
         .tab-content.active { display: block; }
-        .wheel-container { position: relative; width: 220px; height: 220px; margin: 10px auto 16px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #1c1f26 0%, #0f1012 72%); border-radius: 50%; border: 1px solid #24272e; }
+        .wheel-container { position: relative; width: 220px; height: 220px; margin: 10px auto 16px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #1a1d24 0%, #0b0c0e 72%); border-radius: 50%; border: 1px solid #24272e; box-shadow: 0 0 25px rgba(0,0,0,0.6); }
         .wheel-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-        .wheel-bg { fill: none; stroke: #22252c; stroke-width: 16; }
-        .wheel-progress { fill: none; stroke: var(--accent); stroke-width: 16; stroke-dasharray: 628; stroke-dashoffset: 628; transition: stroke-dashoffset 0.3s ease; stroke-linecap: round; }
+        .wheel-bg { fill: none; stroke: #20232b; stroke-width: 16; }
+        .wheel-progress { fill: none; stroke: var(--accent); stroke-width: 16; stroke-dasharray: 628; stroke-dashoffset: 628; transition: stroke-dashoffset 0.3s ease; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--accent-glow)); }
         .pointer-wrap { position: absolute; width: 100%; height: 100%; top: 0; left: 0; transition: transform 3.5s cubic-bezier(0.15, 0.85, 0.25, 1); }
-        .pointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 20px solid var(--accent); }
+        .pointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 20px solid var(--accent); filter: drop-shadow(0 0 8px var(--accent)); }
         .wheel-center { position: absolute; text-align: center; }
         .chance-val { font-size: 30px; font-weight: 900; color: var(--accent); }
         .chance-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
         .upgrade-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-        .slot-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px; text-align: center; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
-        .slot-card input { width: 100%; background: #101114; border: 1px solid #2e323b; color: var(--accent); padding: 7px; border-radius: 8px; text-align: center; font-weight: 900; font-size: 15px; outline: none; }
+        .slot-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px; text-align: center; min-height: 114px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+        .slot-card input { width: 100%; background: #0e0f12; border: 1px solid #2e323b; color: var(--accent); padding: 7px; border-radius: 8px; text-align: center; font-weight: 900; font-size: 15px; outline: none; }
         .quick-bets { display: flex; gap: 4px; width: 100%; margin-top: 5px; }
-        .quick-btn { flex: 1; background: #23262e; border: none; color: #fff; font-size: 11px; font-weight: 700; padding: 5px 0; border-radius: 6px; cursor: pointer; }
-        .btn-main { width: 100%; background: var(--accent); color: #000; border: none; padding: 14px; border-radius: 12px; font-weight: 900; font-size: 14px; text-transform: uppercase; cursor: pointer; }
-        .btn-main:disabled { opacity: 0.5; }
-        .btn-sec { width: 100%; background: #23262e; color: #fff; border: 1px solid #323642; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; margin-top: 8px; }
-        .section-title { font-size: 15px; font-weight: 900; text-transform: uppercase; margin: 16px 0 10px; }
+        .quick-btn { flex: 1; background: #22252e; border: none; color: #fff; font-size: 11px; font-weight: 700; padding: 5px 0; border-radius: 6px; cursor: pointer; }
+        .btn-main { width: 100%; background: linear-gradient(180deg, #ffd43b 0%, #f5c518 100%); color: #000; border: none; padding: 14px; border-radius: 12px; font-weight: 900; font-size: 14px; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 14px var(--accent-glow); }
+        .btn-main:disabled { opacity: 0.5; box-shadow: none; }
+        .btn-sec { width: 100%; background: #22252e; color: #fff; border: 1px solid #323642; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; margin-top: 8px; }
+        .section-title { font-size: 15px; font-weight: 900; text-transform: uppercase; margin: 16px 0 10px; letter-spacing: 0.5px; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .item-card { background: var(--card); border-radius: 14px; padding: 10px; border: 1px solid var(--card-border); position: relative; text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
-        .item-card.selected { border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
-        .badge { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #000; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 5px; }
-        .item-icon { font-size: 40px; margin: 8px 0 6px; }
+        .item-card { background: var(--card); border-radius: 14px; padding: 10px; border: 1px solid var(--card-border); position: relative; text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+        .item-card.selected { border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); }
+        .glow-MYTHIC { background: linear-gradient(180deg, var(--card) 45%, rgba(255,70,85,0.22) 100%); border-bottom: 2px solid var(--mythic); }
+        .glow-LEGENDARY { background: linear-gradient(180deg, var(--card) 45%, rgba(245,197,24,0.2) 100%); border-bottom: 2px solid var(--legendary); }
+        .glow-EPIC { background: linear-gradient(180deg, var(--card) 45%, rgba(168,85,247,0.2) 100%); border-bottom: 2px solid var(--epic); }
+        .glow-RARE { background: linear-gradient(180deg, var(--card) 45%, rgba(59,130,246,0.18) 100%); border-bottom: 2px solid var(--rare); }
+        .badge { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #000; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 5px; z-index: 2; }
+        .item-icon { font-size: 40px; margin: 8px 0 6px; height: 52px; display: flex; align-items: center; justify-content: center; }
         .item-name { font-size: 12px; font-weight: 800; margin-bottom: 4px; }
         .item-sub { font-size: 10px; color: var(--muted); margin-bottom: 6px; }
-        .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid #22252c; }
+        .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.06); }
         .item-price { color: var(--accent); font-weight: 900; font-size: 12px; }
         .case-price-pill { background: var(--accent); color: #000; font-weight: 900; font-size: 12px; padding: 4px 12px; border-radius: 20px; display: inline-block; margin: 4px auto; }
         .rarity { font-size: 8px; font-weight: 900; padding: 2px 5px; border-radius: 4px; text-transform: uppercase; }
-        .rarity-MYTHIC { background: rgba(255,70,85,0.15); color: var(--mythic); }
-        .rarity-LEGENDARY { background: rgba(245,197,24,0.15); color: var(--legendary); }
-        .rarity-EPIC { background: rgba(168,85,247,0.15); color: var(--epic); }
-        .rarity-RARE { background: rgba(59,130,246,0.15); color: var(--rare); }
-        .rarity-COMMON { background: rgba(107,114,128,0.15); color: var(--common); }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #131417; border-top: 1px solid #22252b; display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 20; }
+        .rarity-MYTHIC { background: rgba(255,70,85,0.2); color: var(--mythic); }
+        .rarity-LEGENDARY { background: rgba(245,197,24,0.2); color: var(--legendary); }
+        .rarity-EPIC { background: rgba(168,85,247,0.2); color: var(--epic); }
+        .rarity-RARE { background: rgba(59,130,246,0.2); color: var(--rare); }
+        .rarity-COMMON { background: rgba(107,114,128,0.2); color: var(--common); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #111216; border-top: 1px solid #1f2229; display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 20; }
         .nav-item { color: var(--muted); text-align: center; font-size: 10px; font-weight: 700; cursor: pointer; flex: 1; }
         .nav-item.active { color: var(--accent); }
         .nav-icon { font-size: 19px; display: block; margin-bottom: 2px; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
         .modal-box { background: var(--card); border: 1px solid #30343e; border-radius: 18px; padding: 20px; text-align: center; width: 100%; max-width: 340px; max-height: 85vh; overflow-y: auto; }
-        .form-input { width: 100%; background: #101114; border: 1px solid #2e323b; color: #fff; padding: 11px; border-radius: 10px; font-size: 14px; margin-bottom: 10px; outline: none; }
+        .roulette-wrap { position: relative; width: 100%; height: 110px; overflow: hidden; background: #0b0c0e; border: 1px solid #2b2f3a; border-radius: 12px; margin: 14px 0; }
+        .roulette-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: var(--accent); z-index: 5; box-shadow: 0 0 10px var(--accent); transform: translateX(-50%); }
+        .roulette-track { display: flex; height: 100%; align-items: center; gap: 6px; padding-left: 50%; will-change: transform; }
+        .r-item { flex: 0 0 84px; height: 92px; background: #16181e; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; border-bottom: 3px solid #444; }
+        .r-item.r-MYTHIC { border-bottom-color: var(--mythic); background: linear-gradient(180deg, #16181e 40%, rgba(255,70,85,0.25)); }
+        .r-item.r-LEGENDARY { border-bottom-color: var(--legendary); background: linear-gradient(180deg, #16181e 40%, rgba(245,197,24,0.25)); }
+        .r-item.r-EPIC { border-bottom-color: var(--epic); background: linear-gradient(180deg, #16181e 40%, rgba(168,85,247,0.25)); }
+        .form-input { width: 100%; background: #0e0f12; border: 1px solid #2e323b; color: #fff; padding: 11px; border-radius: 10px; font-size: 14px; margin-bottom: 10px; outline: none; }
         .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
         .stat-card { background: var(--card); border: 1px solid #262930; padding: 10px; border-radius: 12px; }
         .stat-val { font-size: 17px; font-weight: 900; color: var(--accent); }
         .admin-row { background: var(--card); border: 1px solid #262930; padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 12px; text-align: left; }
         .ref-box { background: var(--card); border: 1px solid #262930; border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 14px; }
-        .ref-link-field { background: #101114; border: 1px dashed var(--accent); color: var(--accent); padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 700; word-break: break-all; margin: 10px 0; }
+        .ref-link-field { background: #0e0f12; border: 1px dashed var(--accent); color: var(--accent); padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 700; word-break: break-all; margin: 10px 0; }
     </style>
 </head>
 <body>
     <div class="header">
-        <div class="logo">FOUNDER <span>CASE</span></div>
+        <div class="logo">🪂 FOUNDER <span>CASE</span></div>
         <div class="online" id="online-count">● 1</div>
-        <div class="bal-wrap" onclick="openPayModal()">
-            <span id="balance">20 UC</span>
-            <span class="bal-plus">+</span>
-        </div>
+        <div class="bal-wrap" onclick="openPayModal()"><span id="balance">20 UC</span><span class="bal-plus">+</span></div>
     </div>
 
-    <div class="live-bar" id="live-bar">
-        <div class="live-chip">🪂 Лента выигрышей появится после первых открытий</div>
-    </div>
+    <div class="live-bar" id="live-bar"><div class="live-chip">🔥 Открывай кейсы PUBG — забирай M416 Ледник и Костюмы-X!</div></div>
 
     <div id="tab-upgrade" class="tab-content active">
         <div class="wheel-container">
-            <svg class="wheel-svg" viewBox="0 0 220 220">
-                <circle class="wheel-bg" cx="110" cy="110" r="100"></circle>
-                <circle class="wheel-progress" id="wheel-arc" cx="110" cy="110" r="100"></circle>
-            </svg>
+            <svg class="wheel-svg" viewBox="0 0 220 220"><circle class="wheel-bg" cx="110" cy="110" r="100"></circle><circle class="wheel-progress" id="wheel-arc" cx="110" cy="110" r="100"></circle></svg>
             <div class="pointer-wrap" id="pointer"><div class="pointer"></div></div>
-            <div class="wheel-center">
-                <div class="chance-val" id="chance-text">0%</div>
-                <div class="chance-lbl">Шанс апгрейда</div>
-            </div>
+            <div class="wheel-center"><div class="chance-val" id="chance-text">0%</div><div class="chance-lbl">Шанс апгрейда</div></div>
         </div>
         <div class="upgrade-slots">
             <div class="slot-card">
                 <div style="font-size:11px; color:var(--muted)">Ставка (UC)</div>
                 <input type="number" id="bet-input" value="10" min="5" oninput="recalcChance()">
-                <div class="quick-bets">
-                    <button class="quick-btn" onclick="addBet(10)">+10</button>
-                    <button class="quick-btn" onclick="addBet(50)">+50</button>
-                    <button class="quick-btn" onclick="setMaxBet()">Max</button>
-                </div>
+                <div class="quick-bets"><button class="quick-btn" onclick="addBet(10)">+10</button><button class="quick-btn" onclick="addBet(50)">+50</button><button class="quick-btn" onclick="setMaxBet()">Max</button></div>
             </div>
             <div class="slot-card" id="target-slot"></div>
         </div>
@@ -113,10 +109,7 @@
         <div class="grid" id="upgrade-skins-grid"></div>
     </div>
 
-    <div id="tab-cases" class="tab-content">
-        <div class="section-title" style="margin-top:0;">Аирдропы и Кейсы PUBG</div>
-        <div class="grid" id="cases-grid"></div>
-    </div>
+    <div id="tab-cases" class="tab-content"><div class="section-title" style="margin-top:0;">Аирдропы и Кейсы PUBG</div><div class="grid" id="cases-grid"></div></div>
 
     <div id="tab-friends" class="tab-content">
         <div class="ref-box">
@@ -128,14 +121,8 @@
             <button class="btn-sec" onclick="copyRefLink()">📋 Скопировать ссылку</button>
         </div>
         <div class="stat-grid">
-            <div class="stat-card">
-                <div style="font-size:11px; color:var(--muted);">Приглашено друзей</div>
-                <div class="stat-val" id="ref-count">0</div>
-            </div>
-            <div class="stat-card">
-                <div style="font-size:11px; color:var(--muted);">Заработано UC</div>
-                <div class="stat-val" id="ref-earned">0 UC</div>
-            </div>
+            <div class="stat-card"><div style="font-size:11px; color:var(--muted);">Приглашено друзей</div><div class="stat-val" id="ref-count">0</div></div>
+            <div class="stat-card"><div style="font-size:11px; color:var(--muted);">Заработано UC</div><div class="stat-val" id="ref-earned">0 UC</div></div>
         </div>
     </div>
 
@@ -150,32 +137,48 @@
     </div>
 
     <div id="tab-admin" class="tab-content">
-        <div class="section-title" style="margin-top:0;">📊 Статистика и Прибыль</div>
-        <div class="stat-grid" id="admin-stats"></div>
-        <div class="section-title">📤 Заявки на вывод</div>
-        <div id="admin-withdrawals"></div>
-        <div class="section-title">🧾 Инвойсы пополнения</div>
-        <div id="admin-invoices"></div>
+        <div class="section-title" style="margin-top:0;">📊 Статистика и Прибыль</div><div class="stat-grid" id="admin-stats"></div>
+        <div class="section-title">📤 Заявки на вывод</div><div id="admin-withdrawals"></div>
+        <div class="section-title">🧾 Инвойсы пополнения</div><div id="admin-invoices"></div>
     </div>
 
-    <div class="modal" id="result-modal">
-        <div class="modal-box">
-            <h3 id="modal-title" style="margin-bottom:8px;"></h3>
-            <div id="modal-icon" style="font-size:56px; margin:10px 0;"></div>
-            <div id="modal-desc" style="color:var(--muted); font-size:13px; margin-bottom:18px;"></div>
-            <button class="btn-main" onclick="closeModal('result-modal')">ЗАБРАТЬ</button>
-        </div>
-    </div>
+    <div class="modal" id="roulette-modal"><div class="modal-box"><h3 id="roulette-title" style="margin-bottom:4px;">Открываем кейс...</h3><div class="roulette-wrap"><div class="roulette-line"></div><div class="roulette-track" id="roulette-track"></div></div><div id="roulette-status" style="font-size:12px; color:var(--muted);">Крутим барабан дропа...</div></div></div>
+    <div class="modal" id="result-modal"><div class="modal-box"><h3 id="modal-title" style="margin-bottom:8px;"></h3><div id="modal-icon" style="font-size:56px; margin:10px 0; display:flex; justify-content:center;"></div><div id="modal-desc" style="color:var(--muted); font-size:13px; margin-bottom:18px;"></div><button class="btn-main" onclick="closeModal('result-modal')">ЗАБРАТЬ</button></div></div>
 
     <div class="modal" id="pay-modal">
         <div class="modal-box">
-            <h3 style="margin-bottom:6px;">💎 Пополнение UC</h3>
-            <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Выберите пакет UC для пополнения</p>
-            <div class="grid" style="margin-bottom:12px;">
-                <div class="item-card" onclick="createInvoice(60, 85)"><div class="item-price">60 UC</div><div class="item-sub">85 ₽</div></div>
-                <div class="item-card" onclick="createInvoice(325, 420)"><div class="item-price">325 UC</div><div class="item-sub">420 ₽</div></div>
-                <div class="item-card" onclick="createInvoice(660, 820)"><div class="item-price">660 UC</div><div class="item-sub">820 ₽</div></div>
-                <div class="item-card" onclick="createInvoice(1800, 2150)"><div class="item-price">1 800 UC</div><div class="item-sub">2 150 ₽</div></div>
+            <h3 style="margin-bottom:6px;">💎 Пополнение баланса</h3>
+            <p style="font-size:11px; color:var(--muted); margin-bottom:12px;">Курс: 1 ⭐️ = 1.5 UC &nbsp;|&nbsp; 1 ₽ = 1.5 UC</p>
+            <div style="display:flex; gap:6px; margin-bottom:14px;">
+                <button class="btn-main" id="tab-pay-stars" style="padding:9px; font-size:12px;" onclick="switchPayTab('stars')">⭐️ Звёзды (Авто)</button>
+                <button class="btn-sec" id="tab-pay-rub" style="padding:9px; font-size:12px; margin-top:0;" onclick="switchPayTab('rub')">💳 Рубли / СБП</button>
+            </div>
+            <div id="pay-box-stars">
+                <div class="grid" style="margin-bottom:10px;">
+                    <div class="item-card" onclick="payWithStars(100)"><div class="item-price">150 UC</div><div class="item-sub">100 ⭐️</div></div>
+                    <div class="item-card" onclick="payWithStars(300)"><div class="item-price">450 UC</div><div class="item-sub">300 ⭐️</div></div>
+                    <div class="item-card" onclick="payWithStars(500)"><div class="item-price">750 UC</div><div class="item-sub">500 ⭐️</div></div>
+                    <div class="item-card" onclick="payWithStars(1000)"><div class="item-price">1 500 UC</div><div class="item-sub">1 000 ⭐️</div></div>
+                </div>
+                <div style="background:#0e0f12; border:1px solid #2b2f3a; border-radius:12px; padding:10px; margin-bottom:10px;">
+                    <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Своя сумма в звёздах (1 ⭐️ = 1.5 UC):</div>
+                    <input type="number" id="custom-stars" class="form-input" value="100" min="1" oninput="updateStarConv()" style="margin-bottom:6px; text-align:center; font-weight:900;">
+                    <button class="btn-main" id="custom-stars-btn" onclick="payCustomStars()">КУПИТЬ 150 UC ЗА 100 ⭐️</button>
+                </div>
+            </div>
+            <div id="pay-box-rub" style="display:none;">
+                <div class="grid" style="margin-bottom:10px;">
+                    <div class="item-card" onclick="payWithRub(100)"><div class="item-price">150 UC</div><div class="item-sub">100 ₽</div></div>
+                    <div class="item-card" onclick="payWithRub(300)"><div class="item-price">450 UC</div><div class="item-sub">300 ₽</div></div>
+                    <div class="item-card" onclick="payWithRub(500)"><div class="item-price">750 UC</div><div class="item-sub">500 ₽</div></div>
+                    <div class="item-card" onclick="payWithRub(1000)"><div class="item-price">1 500 UC</div><div class="item-sub">1 000 ₽</div></div>
+                </div>
+                <div style="background:#0e0f12; border:1px solid #2b2f3a; border-radius:12px; padding:10px; margin-bottom:10px;">
+                    <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Своя сумма в рублях (1 ₽ = 1.5 UC):</div>
+                    <input type="number" id="custom-rub" class="form-input" value="200" min="50" oninput="updateRubConv()" style="margin-bottom:6px; text-align:center; font-weight:900;">
+                    <button class="btn-main" id="custom-rub-btn" onclick="payCustomRub()">ОПЛАТИТЬ 200 ₽ (300 UC)</button>
+                </div>
+                <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">После нажатия откроется чат с менеджером для перевода по СБП или карте.</p>
             </div>
             <button class="btn-sec" onclick="closeModal('pay-modal')">Закрыть</button>
         </div>
@@ -184,11 +187,8 @@
     <div class="modal" id="wd-modal">
         <div class="modal-box">
             <h3 style="margin-bottom:6px;">💸 Вывод средств</h3>
-            <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Минимум 660 UC (1 UC = 1.25 ₽)</p>
-            <select id="wd-method" class="form-input">
-                <option value="PUBG ID">На аккаунт PUBG (по ID)</option>
-                <option value="Банковская карта (RUB)">На банковскую карту (Рубли)</option>
-            </select>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Минимум 660 UC (1.5 UC = 1 ₽)</p>
+            <select id="wd-method" class="form-input"><option value="PUBG ID">На аккаунт PUBG (по ID)</option><option value="Банковская карта (RUB)">На банковскую карту (Рубли)</option></select>
             <input type="number" id="wd-amount" class="form-input" placeholder="Сумма UC (от 660)" value="660" min="660">
             <input type="text" id="wd-req" class="form-input" placeholder="Ваш PUBG ID или номер карты">
             <button class="btn-main" onclick="submitWithdraw()">ОТПРАВИТЬ ЗАЯВКУ</button>
@@ -203,17 +203,19 @@
         <div class="nav-item" onclick="switchTab('inv', this)"><span class="nav-icon">🎒</span>Инвентарь</div>
         <div class="nav-item" id="nav-admin" style="display:none;" onclick="switchTab('admin', this)"><span class="nav-icon">👑</span>Админ</div>
     </div>
+
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        const tg = window.Telegram.WebApp; tg.expand();
         const tgUser = tg.initDataUnsafe?.user || {};
         const userId = tgUser.id || 1840933144;
         const username = tgUser.username || tgUser.first_name || "Игрок";
-
-        const SKINS = __SKINS_JSON__;
-        const CASES = __CASES_JSON__;
+        const SKINS = __SKINS_JSON__, CASES = __CASES_JSON__;
         let currentBalance = 20, selectedTarget = SKINS[0], currentRotation = 0, myRefLink = "";
 
+        function renderIcon(img, size = 40) {
+            if (img && img.startsWith('http')) return `<img src="${img}" style="max-height:${size}px; max-width:100%; object-fit:contain;">`;
+            return `<span style="font-size:${size}px; line-height:1;">${img}</span>`;
+        }
         async function loadState() {
             const res = await fetch(`/api/state/${userId}?username=${encodeURIComponent(username)}`);
             const data = await res.json();
@@ -221,91 +223,49 @@
             if (data.is_admin) document.getElementById('nav-admin').style.display = 'block';
             myRefLink = data.ref_link;
             document.getElementById('ref-link-text').innerText = myRefLink;
-            renderDrops(data.drops);
-            updateUI(data.user);
+            renderDrops(data.drops); updateUI(data.user);
         }
-
         function updateUI(user) {
             currentBalance = Math.floor(user.balance);
             const fmt = `${currentBalance.toLocaleString('ru-RU')} UC`;
-            document.getElementById('balance').innerText = fmt;
-            document.getElementById('inv-bal').innerText = fmt;
-            document.getElementById('ref-count').innerText = user.referrals || 0;
-            document.getElementById('ref-earned').innerText = `${user.ref_earned || 0} UC`;
+            document.getElementById('balance').innerText = fmt; document.getElementById('inv-bal').innerText = fmt;
+            document.getElementById('ref-count').innerText = user.referrals || 0; document.getElementById('ref-earned').innerText = `${user.ref_earned || 0} UC`;
             renderInventory(user.inventory);
         }
-
-        function copyRefLink() {
-            navigator.clipboard.writeText(myRefLink);
-            alert('Реферальная ссылка скопирована! Отправь её другу.');
-        }
-
+        function copyRefLink() { navigator.clipboard.writeText(myRefLink); alert('Реферальная ссылка скопирована!'); }
         function shareRefLink() {
-            const text = encodeURIComponent('🪂 Залетай в FOUNDER CASE! Забирай 20 халявных UC на открытие кейсов PUBG с M416 Ледник:');
-                        const url = `https://t.me{encodeURIComponent(myRefLink)}&text=${text}`;
-            tg.openTelegramLink(url);
+            const text = encodeURIComponent('🪂 Залетай в FOUNDER CASE! Забирай 20 халявных UC на кейсы PUBG с M416 Ледник:');
+            const link = 'https://' + 't.me/share/url?url=' + encodeURIComponent(myRefLink) + '&text=' + text;
+            tg.openTelegramLink(link);
         }
-
         function renderDrops(drops) {
             if (!drops || !drops.length) return;
-            document.getElementById('live-bar').innerHTML = drops.map(d => `
-                <div class="live-chip">
-                    <span style="font-size:18px;">${d.img}</span>
-                    <div>
-                        <div style="font-weight:800;">${d.user} • ${d.skin}</div>
-                        <div class="live-profit">${d.profit >= 0 ? 'Окуп +' + d.profit + ' UC' : 'Дроп'}</div>
-                    </div>
-                </div>`).join('');
+            document.getElementById('live-bar').innerHTML = drops.map(d => `<div class="live-chip">${renderIcon(d.img, 20)}<div><div style="font-weight:800;">${d.user} • ${d.skin}</div><div class="live-profit">${d.profit >= 0 ? 'Окуп +' + d.profit + ' UC' : 'Дроп'}</div></div></div>`).join('');
         }
-
-        function addBet(val) {
-            const inp = document.getElementById('bet-input');
-            inp.value = Math.min(currentBalance, (parseFloat(inp.value) || 0) + val);
-            recalcChance();
-        }
+        function addBet(val) { const inp = document.getElementById('bet-input'); inp.value = Math.min(currentBalance, (parseFloat(inp.value) || 0) + val); recalcChance(); }
         function setMaxBet() { document.getElementById('bet-input').value = currentBalance; recalcChance(); }
-
         function renderLists() {
-            document.getElementById('upgrade-skins-grid').innerHTML = SKINS.map(s => `
-                <div class="item-card ${selectedTarget?.id === s.id ? 'selected' : ''}" onclick="selectTarget(${s.id})">
-                    <div class="item-icon">${s.img}</div>
-                    <div class="item-name">${s.name}</div>
-                    <div class="item-footer"><span class="item-price">${s.price.toLocaleString('ru-RU')} UC</span><span class="rarity rarity-${s.rarity}">${s.rarity}</span></div>
-                </div>`).join('');
-            document.getElementById('cases-grid').innerHTML = CASES.map(c => `
-                <div class="item-card" onclick="openCase(${c.id})">
-                    <div class="badge">${c.tag}</div><div class="item-icon">${c.img}</div>
-                    <div class="case-price-pill">${c.price.toLocaleString('ru-RU')} UC</div>
-                    <div class="item-name">${c.name}</div><div class="item-sub">${c.sub}</div>
-                </div>`).join('');
+            document.getElementById('upgrade-skins-grid').innerHTML = SKINS.map(s => `<div class="item-card glow-${s.rarity} ${selectedTarget?.id === s.id ? 'selected' : ''}" onclick="selectTarget(${s.id})"><div class="item-icon">${renderIcon(s.img, 42)}</div><div class="item-name">${s.name}</div><div class="item-footer"><span class="item-price">${s.price.toLocaleString('ru-RU')} UC</span><span class="rarity rarity-${s.rarity}">${s.rarity}</span></div></div>`).join('');
+            document.getElementById('cases-grid').innerHTML = CASES.map(c => `<div class="item-card" onclick="openCase(${c.id})"><div class="badge">${c.tag}</div><div class="item-icon">${renderIcon(c.img, 46)}</div><div class="case-price-pill">${c.price.toLocaleString('ru-RU')} UC</div><div class="item-name">${c.name}</div><div class="item-sub">${c.sub}</div></div>`).join('');
             selectTarget(selectedTarget.id);
         }
-
         function renderInventory(inv) {
             const g = document.getElementById('inv-grid');
             if (!inv.length) { g.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:24px;">Инвентарь пуст</div>'; return; }
-            g.innerHTML = inv.map((s, idx) => `
-                <div class="item-card">
-                    <div class="item-icon">${s.img}</div><div class="item-name">${s.name}</div>
-                    <button class="btn-main" style="padding:7px; font-size:11px; margin-top:6px;" onclick="sellItem(${idx})">Продать за ${s.price} UC</button>
-                </div>`).join('');
+            g.innerHTML = inv.map((s, idx) => `<div class="item-card glow-${s.rarity}"><div class="item-icon">${renderIcon(s.img, 42)}</div><div class="item-name">${s.name}</div><button class="btn-main" style="padding:7px; font-size:11px; margin-top:6px;" onclick="sellItem(${idx})">Продать за ${s.price} UC</button></div>`).join('');
         }
-
         function selectTarget(id) {
             selectedTarget = SKINS.find(s => s.id === id);
-            document.getElementById('target-slot').innerHTML = `<div style="font-size:28px;">${selectedTarget.img}</div><div style="font-size:11px; font-weight:800;">${selectedTarget.name}</div><div style="font-size:11px; color:var(--accent); font-weight:900;">${selectedTarget.price.toLocaleString('ru-RU')} UC</div>`;
+            document.getElementById('target-slot').innerHTML = `<div>${renderIcon(selectedTarget.img, 32)}</div><div style="font-size:11px; font-weight:800;">${selectedTarget.name}</div><div style="font-size:11px; color:var(--accent); font-weight:900;">${selectedTarget.price.toLocaleString('ru-RU')} UC</div>`;
             document.querySelectorAll('#upgrade-skins-grid .item-card').forEach((el, i) => el.classList.toggle('selected', SKINS[i].id === id));
             recalcChance();
         }
-
         function recalcChance() {
             const bet = parseFloat(document.getElementById('bet-input').value) || 0;
             if (!selectedTarget || bet <= 0) { document.getElementById('chance-text').innerText = '0%'; document.getElementById('wheel-arc').style.strokeDashoffset = 628; return; }
             const chance = Math.min(80, ((bet / selectedTarget.price) * 90)).toFixed(1);
-            document.getElementById('chance-text').innerText = `${chance}%`;
-            document.getElementById('wheel-arc').style.strokeDashoffset = 628 - (628 * chance) / 100;
+            document.getElementById('chance-text').innerText = `${chance}%`; document.getElementById('wheel-arc').style.strokeDashoffset = 628 - (628 * chance) / 100;
         }
-
         async function doUpgrade() {
             const btn = document.getElementById('upgrade-btn'), bet = parseFloat(document.getElementById('bet-input').value);
             btn.disabled = true;
@@ -319,91 +279,90 @@
                 showModal(data.win ? '🎉 УСПЕШНЫЙ АПГРЕЙД!' : '💥 НЕ ПОВЕЗЛО', data.win ? data.target_skin.img : '💨', data.win ? `Вы выбили ${data.target_skin.name}` : `Выпало ${data.roll}% (нужно до ${data.chance}%)`);
             }, 3600);
         }
-
         async function openCase(caseId) {
+            const caseObj = CASES.find(c => c.id === caseId);
             const res = await fetch('/api/open_case', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, case_id: caseId }) });
             const data = await res.json();
             if (data.error) return alert(data.error);
-            updateUI(data); renderDrops(data.drops);
-            showModal('📦 ДРОП ПОЛУЧЕН!', data.skin.img, `${data.skin.name} (${data.skin.price.toLocaleString('ru-RU')} UC)`);
+            const pool = SKINS.filter(s => caseObj.items.includes(s.id));
+            const track = document.getElementById('roulette-track'), winIdx = 28;
+            let itemsHtml = '';
+            for (let i = 0; i < 35; i++) {
+                const item = (i === winIdx) ? data.skin : pool[Math.floor(Math.random() * pool.length)];
+                itemsHtml += `<div class="r-item r-${item.rarity}">${renderIcon(item.img, 32)}<div style="font-size:9px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;max-width:76px;">${item.name}</div></div>`;
+            }
+            track.style.transition = 'none'; track.style.transform = 'translateX(0px)'; track.innerHTML = itemsHtml;
+            document.getElementById('roulette-title').innerText = caseObj.name; document.getElementById('roulette-modal').style.display = 'flex';
+            setTimeout(() => {
+                const offset = winIdx * 90 + 42 + (Math.random() * 30 - 15);
+                track.style.transition = 'transform 3.8s cubic-bezier(0.12, 0.85, 0.22, 1)';
+                track.style.transform = `translateX(-${offset}px)`;
+            }, 50);
+            setTimeout(() => {
+                closeModal('roulette-modal'); updateUI(data); renderDrops(data.drops);
+                showModal('📦 ДРОП ПОЛУЧЕН!', data.skin.img, `${data.skin.name} (${data.skin.price.toLocaleString('ru-RU')} UC)`);
+            }, 4100);
         }
-
         async function sellItem(index) {
             const res = await fetch('/api/sell', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, index }) });
-            const data = await res.json();
-            if (!data.error) updateUI(data);
+            const data = await res.json(); if (!data.error) updateUI(data);
         }
-
         function openPayModal() { document.getElementById('pay-modal').style.display = 'flex'; }
-        function openWithdrawModal() {
-            if (currentBalance < 660) return alert('Минимальный вывод — от 660 UC!');
-            document.getElementById('wd-modal').style.display = 'flex';
+        function openWithdrawModal() { if (currentBalance < 660) return alert('Минимальный вывод — от 660 UC!'); document.getElementById('wd-modal').style.display = 'flex'; }
+        function switchPayTab(mode) {
+            document.getElementById('pay-box-stars').style.display = mode === 'stars' ? 'block' : 'none';
+            document.getElementById('pay-box-rub').style.display = mode === 'rub' ? 'block' : 'none';
+            document.getElementById('tab-pay-stars').className = mode === 'stars' ? 'btn-main' : 'btn-sec';
+            document.getElementById('tab-pay-rub').className = mode === 'rub' ? 'btn-main' : 'btn-sec';
+            document.getElementById('tab-pay-rub').style.marginTop = '0';
         }
-
-        async function createInvoice(uc, rub) {
-            const res = await fetch('/api/create_invoice', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, uc, rub }) });
-            const data = await res.json();
+        function updateStarConv() {
+            const stars = Math.max(1, parseInt(document.getElementById('custom-stars').value) || 0);
+            document.getElementById('custom-stars-btn').innerText = `КУПИТЬ ${Math.floor(stars * 1.5)} UC ЗА ${stars} ⭐️`;
+        }
+        function payCustomStars() {
+            const stars = Math.max(1, parseInt(document.getElementById('custom-stars').value) || 0);
+            if (stars < 1) return alert('Введите количество звёзд'); payWithStars(stars);
+        }
+        async function payWithStars(stars) {
+            const uc = Math.floor(stars * 1.5);
+            const res = await fetch('/api/create_stars_invoice', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, stars }) });
+            const data = await res.json(); if (data.error) return alert(data.error);
             closeModal('pay-modal');
-            alert(`Инвойс #${data.invoice.id} на ${uc} UC (${rub} ₽) создан! Уведомление отправлено администратору.`);
+            tg.openInvoice(data.invoice_link, function(status) {
+                if (status === 'paid') { loadState(); showModal('⭐️ ОПЛАТА УСПЕШНА!', '💎', `На ваш баланс зачислено +${uc} UC!`); }
+            });
         }
-
+        function updateRubConv() {
+            const rub = Math.max(10, parseInt(document.getElementById('custom-rub').value) || 0);
+            document.getElementById('custom-rub-btn').innerText = `ОПЛАТИТЬ ${rub} ₽ (${Math.floor(rub * 1.5)} UC)`;
+        }
+        function payCustomRub() { payWithRub(Math.max(10, parseInt(document.getElementById('custom-rub').value) || 0)); }
+        async function payWithRub(rub) {
+            const res = await fetch('/api/create_rub_invoice', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, rub }) });
+            const data = await res.json(); if (data.error) return alert(data.error);
+            closeModal('pay-modal');
+            const link = 'https://' + 't.me/' + data.manager_username + '?text=' + encodeURIComponent(data.msg_text);
+            tg.openTelegramLink(link);
+        }
         async function submitWithdraw() {
-            const method = document.getElementById('wd-method').value;
-            const amount_uc = parseInt(document.getElementById('wd-amount').value);
-            const requisites = document.getElementById('wd-req').value;
+            const method = document.getElementById('wd-method').value, amount_uc = parseInt(document.getElementById('wd-amount').value), requisites = document.getElementById('wd-req').value;
             const res = await fetch('/api/withdraw', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user_id: userId, amount_uc, method, requisites }) });
-            const data = await res.json();
-            if (data.error) return alert(data.error);
-            closeModal('wd-modal');
-            loadState();
-            alert(data.message);
+            const data = await res.json(); if (data.error) return alert(data.error);
+            closeModal('wd-modal'); loadState(); alert(data.message);
         }
-
         async function loadAdmin() {
-            const res = await fetch(`/api/admin/${userId}`);
-            const data = await res.json();
-            if (data.error) return;
-            document.getElementById('admin-stats').innerHTML = `
-                <div class="stat-card"><div style="font-size:11px;color:var(--muted)">Прибыль</div><div class="stat-val">${data.stats.profit_rub} ₽</div></div>
-                <div class="stat-card"><div style="font-size:11px;color:var(--muted)">Закинули</div><div class="stat-val">${data.stats.paid_rub} ₽</div></div>
-                <div class="stat-card"><div style="font-size:11px;color:var(--muted)">Куплено UC</div><div class="stat-val">${data.stats.paid_uc} UC</div></div>
-                <div class="stat-card"><div style="font-size:11px;color:var(--muted)">Игроков</div><div class="stat-val">${data.stats.users_count}</div></div>`;
-            document.getElementById('admin-withdrawals').innerHTML = data.withdrawals.map(w => `
-                <div class="admin-row">
-                    <b>#${w.id}</b> • @${w.username} (ID: ${w.user_id})<br>
-                    Сумма: <b>${w.uc} UC (${w.rub} ₽)</b> • ${w.method}<br>
-                    Реквизиты: <code>${w.requisites}</code> • Статус: <b>${w.status}</b>
-                    ${w.status === 'pending' ? `<button class="btn-main" style="padding:6px;font-size:11px;margin-top:6px;" onclick="doneWd(${w.id})">Подтвердить вывод</button>` : ''}
-                </div>`).join('') || '<div style="color:var(--muted);font-size:12px;">Заявок пока нет</div>';
-            document.getElementById('admin-invoices').innerHTML = data.invoices.map(i => `
-                <div class="admin-row">
-                    <b>#${i.id}</b> • @${i.username} (ID: ${i.user_id}) • <b>${i.uc} UC (${i.rub} ₽)</b> • ${i.status}
-                    ${i.status === 'pending' ? `<button class="btn-main" style="padding:6px;font-size:11px;margin-top:6px;" onclick="approveInv(${i.id})">Зачислить ${i.uc} UC</button>` : ''}
-                </div>`).join('') || '<div style="color:var(--muted);font-size:12px;">Инвойсов пока нет</div>';
+            const res = await fetch(`/api/admin/${userId}`); const data = await res.json(); if (data.error) return;
+            document.getElementById('admin-stats').innerHTML = `<div class="stat-card"><div style="font-size:11px;color:var(--muted)">Прибыль</div><div class="stat-val">${data.stats.profit_rub} ₽</div></div><div class="stat-card"><div style="font-size:11px;color:var(--muted)">Оборот</div><div class="stat-val">${data.stats.paid_rub} ₽</div></div><div class="stat-card"><div style="font-size:11px;color:var(--muted)">Stars</div><div class="stat-val">${data.stats.paid_stars} ⭐️</div></div><div class="stat-card"><div style="font-size:11px;color:var(--muted)">Игроков</div><div class="stat-val">${data.stats.users_count}</div></div>`;
+            document.getElementById('admin-withdrawals').innerHTML = data.withdrawals.map(w => `<div class="admin-row"><b>#${w.id}</b> • @${w.username} (${w.user_id})<br>Сумма: <b>${w.uc} UC (${w.rub} ₽)</b> • ${w.method}<br>Реквизиты: <code>${w.requisites}</code> • <b>${w.status}</b>${w.status === 'pending' ? `<button class="btn-main" style="padding:6px;font-size:11px;margin-top:6px;" onclick="doneWd(${w.id})">Подтвердить вывод</button>` : ''}</div>`).join('') || 'Заявок пока нет';
+            document.getElementById('admin-invoices').innerHTML = data.invoices.map(i => `<div class="admin-row"><b>#${i.id}</b> • @${i.username} (${i.user_id})<br>Пакет: <b>${i.uc} UC</b> (${i.stars ? i.stars + ' ⭐️ / ' : ''}${i.rub} ₽) • <b>${i.status}</b>${i.status === 'pending' && !i.stars ? `<button class="btn-main" style="padding:6px;font-size:11px;margin-top:6px;" onclick="approveInv(${i.id})">Зачислить ${i.uc} UC</button>` : ''}</div>`).join('') || 'Инвойсов пока нет';
         }
-
-        async function approveInv(inv_id) {
-            await fetch('/api/admin/approve_invoice', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ admin_id: userId, inv_id }) });
-            loadAdmin(); loadState();
-        }
-        async function doneWd(req_id) {
-            await fetch('/api/admin/complete_withdraw', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ admin_id: userId, req_id }) });
-            loadAdmin();
-        }
-
-        function showModal(title, icon, desc) { document.getElementById('modal-title').innerText = title; document.getElementById('modal-icon').innerText = icon; document.getElementById('modal-desc').innerText = desc; document.getElementById('result-modal').style.display = 'flex'; }
+        async function approveInv(inv_id) { await fetch('/api/admin/approve_invoice', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ admin_id: userId, inv_id }) }); loadAdmin(); loadState(); }
+        async function doneWd(req_id) { await fetch('/api/admin/complete_withdraw', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ admin_id: userId, req_id }) }); loadAdmin(); }
+        function showModal(title, icon, desc) { document.getElementById('modal-title').innerText = title; document.getElementById('modal-icon').innerHTML = renderIcon(icon, 56); document.getElementById('modal-desc').innerText = desc; document.getElementById('result-modal').style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-        function switchTab(tab, el) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById(`tab-${tab}`).classList.add('active');
-            el.classList.add('active');
-            if (tab === 'admin') loadAdmin();
-        }
-
-        renderLists();
-        loadState();
-        setInterval(loadState, 10000);
+        function switchTab(tab, el) { document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); document.getElementById(`tab-${tab}`).classList.add('active'); el.classList.add('active'); if (tab === 'admin') loadAdmin(); }
+        renderLists(); loadState(); setInterval(loadState, 10000);
     </script>
 </body>
 </html>
