@@ -1,6 +1,10 @@
 import os
 import random
 import asyncio
+import os
+import json
+import random
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -68,8 +72,13 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 @app.get("/", response_class=HTMLResponse)
-async def index(request: Request):
-        return templates.TemplateResponse(request=request, name="index.html", context={"skins": SKINS, "cases": CASES})
+async def index():
+    with open("index.html", "r", encoding="utf-8") as f:
+        html = f.read()
+    html = html.replace("{{ skins | tojson }}", json.dumps(SKINS, ensure_ascii=False))
+    html = html.replace("{{ cases | tojson }}", json.dumps(CASES, ensure_ascii=False))
+    return HTMLResponse(content=html)
+
 
 @app.get("/api/user/{user_id}")
 async def api_user(user_id: int):
