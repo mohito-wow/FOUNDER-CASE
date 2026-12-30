@@ -69,7 +69,7 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request, "skins": SKINS, "cases": CASES})
+        return templates.TemplateResponse(request=request, name="index.html", context={"skins": SKINS, "cases": CASES})
 
 @app.get("/api/user/{user_id}")
 async def api_user(user_id: int):
