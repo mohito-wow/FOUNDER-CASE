@@ -240,11 +240,10 @@ async def api_create_stars_invoice(data: dict):
             title=f"Пополнение {uc} UC — FOUNDER CASE",
             description=f"Конвертация {stars} Telegram Stars в {uc} игровых UC",
             payload=f"stars_{inv_id}_{user_id}_{uc}",
-                        payload=f"stars_{inv_id}_{user_id}_{uc}",
             currency="XTR",
             prices=[LabeledPrice(label=f"{uc} UC", amount=stars)]
         )
-        return {"invoice_link": link, "invoice_id": inv_id}
+    return {"invoice_link": link, "invoice_id": inv_id}
     except Exception as e:
         return JSONResponse({"error": f"Ошибка создания счёта Stars: {str(e)}"}, status_code=400)
 
