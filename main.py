@@ -227,7 +227,7 @@ async def api_withdraw(data: dict):
     amount_uc = int(data.get("amount_uc", 0))
     method = data.get("method", "PUBG ID")
     requisites = str(data.get("requisites", "")).strip()
-        user, _ = get_user(user_id)
+    user, _ = get_user(user_id)
     if amount_uc < 660:
         return JSONResponse({"error": "Минимальный вывод — от 660 UC"}, status_code=400)
     if user["balance"] < amount_uc or not requisites:
