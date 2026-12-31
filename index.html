@@ -7,176 +7,349 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: #090b10;
-            --card: #131722;
-            --card-light: #1c2232;
+            --bg: #07090e;
+            --card: rgba(18, 22, 33, 0.88);
+            --card-light: rgba(28, 34, 50, 0.94);
             --accent: #f5c518;
-            --accent-glow: rgba(245, 197, 24, 0.35);
+            --accent-glow: rgba(245, 197, 24, 0.45);
             --text: #ffffff;
             --muted: #8e96aa;
-            --danger: #ef4444;
             --success: #22c55e;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 85px; overflow-x: hidden; }
-        
-        .header {
+        body {
+            background: radial-gradient(circle at top center, #181e30 0%, var(--bg) 65%);
+            color: var(--text); padding-bottom: 92px; overflow-x: hidden; min-height: 100vh;
+        }
+
+        /* Живые золотые частицы на фоне */
+        body::before {
+            content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-image:
+                radial-gradient(2px 2px at 25px 45px, rgba(245, 197, 24, 0.6), transparent),
+                radial-gradient(1.5px 1.5px at 140px 95px, rgba(255, 255, 255, 0.35), transparent),
+                radial-gradient(2px 2px at 270px 165px, rgba(245, 197, 24, 0.45), transparent),
+                radial-gradient(1.5px 1.5px at 85px 250px, rgba(255, 255, 255, 0.3), transparent);
+            background-size: 320px 320px;
+            animation: sparkFall 15s linear infinite;
+        }
+        @keyframes sparkFall { 0% { transform: translateY(0); } 100% { transform: translateY(320px); } }
+
+        .top-bar {
             position: sticky; top: 0; z-index: 50;
-            background: rgba(9, 11, 16, 0.92); backdrop-filter: blur(12px);
+            background: rgba(7, 9, 14, 0.88); backdrop-filter: blur(14px);
             padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
             border-bottom: 1px solid rgba(245, 197, 24, 0.2);
         }
-        .logo { font-weight: 900; font-size: 18px; letter-spacing: 1px; color: var(--accent); text-shadow: 0 0 12px var(--accent-glow); }
-        .bal-box { display: flex; align-items: center; gap: 8px; background: var(--card-light); padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(245, 197, 24, 0.3); }
-        .bal-val { font-weight: 800; color: var(--accent); font-size: 15px; }
-        .btn-plus { background: var(--accent); color: #000; border: none; width: 24px; height: 24px; border-radius: 8px; font-weight: 900; font-size: 16px; cursor: pointer; }
+        .user-pill { display: flex; align-items: center; gap: 10px; }
+        .avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #b45309);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; color: #000; font-size: 16px;
+            box-shadow: 0 0 14px var(--accent-glow); overflow: hidden;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .u-sub { font-size: 10px; color: var(--accent); font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+        .u-name { font-size: 15px; font-weight: 800; }
 
-        .section { display: none; padding: 16px; animation: fadeIn 0.25s ease; }
+        .bal-box {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--card-light); padding: 6px 10px 6px 14px;
+            border-radius: 14px; border: 1px solid rgba(245, 197, 24, 0.38);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.45);
+        }
+        .bal-val { font-weight: 900; color: var(--accent); font-size: 15px; }
+        .btn-plus {
+            background: var(--accent); color: #000; border: none;
+            width: 26px; height: 26px; border-radius: 9px; font-weight: 900; font-size: 18px; cursor: pointer;
+        }
+
+        /* Живая лента выигрышей */
+        .live-drop {
+            position: relative; z-index: 2; background: rgba(18, 22, 33, 0.75);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto;
+        }
+        .live-badge {
+            display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 900;
+            color: var(--success); background: rgba(34, 197, 94, 0.14);
+            padding: 4px 8px; border-radius: 8px; white-space: nowrap;
+        }
+        .dot-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--success); animation: pulseDot 1.4s infinite; }
+        @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.4); } }
+        .drop-pill {
+            background: var(--card-light); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px; padding: 4px 10px; font-size: 11px; white-space: nowrap;
+            display: flex; align-items: center; gap: 6px; animation: slideIn 0.35s ease;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+
+        .section { display: none; padding: 14px 16px; position: relative; z-index: 2; animation: fadeUp 0.25s ease; }
         .section.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .bonus-banner {
+            background: linear-gradient(135deg, rgba(245, 197, 24, 0.22), rgba(18, 22, 33, 0.96));
+            border: 1px solid rgba(245, 197, 24, 0.45); border-radius: 18px;
+            padding: 14px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
 
         .cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
         .case-card {
-            background: linear-gradient(145deg, var(--card-light), var(--card));
-            border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 14px;
-            text-align: center; transition: transform 0.15s, border-color 0.2s; cursor: pointer;
+            background: linear-gradient(160deg, var(--card-light), var(--card));
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 14px;
+            text-align: center; transition: transform 0.2s, border-color 0.2s; cursor: pointer;
+            backdrop-filter: blur(8px);
         }
-        .case-card:active { transform: scale(0.96); border-color: var(--accent); }
-        .case-card img { width: 100%; height: 110px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); }
-        .case-title { font-weight: 800; font-size: 14px; margin-bottom: 6px; text-transform: uppercase; }
-        .case-price { display: inline-block; background: var(--accent); color: #000; font-weight: 800; font-size: 13px; padding: 4px 12px; border-radius: 8px; }
+        .case-card:active { transform: scale(0.95); border-color: var(--accent); }
+        .case-card img {
+            width: 100%; height: 108px; object-fit: contain; margin-bottom: 10px;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.7));
+            animation: floatItem 3.2s ease-in-out infinite;
+        }
+        .case-card:nth-child(even) img { animation-delay: 1.5s; }
+        @keyframes floatItem { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .case-title { font-weight: 800; font-size: 13px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .case-price {
+            display: inline-block; background: var(--accent); color: #000;
+            font-weight: 900; font-size: 13px; padding: 5px 14px; border-radius: 10px;
+            position: relative; overflow: hidden;
+        }
+
+        .btn {
+            width: 100%; padding: 13px; border: none; border-radius: 13px;
+            font-weight: 900; font-size: 14px; cursor: pointer; position: relative; overflow: hidden;
+        }
+        .btn-gold { background: var(--accent); color: #000; box-shadow: 0 4px 18px var(--accent-glow); }
+        .btn-gold::after, .case-price::after {
+            content: ""; position: absolute; top: -50%; left: -60%; width: 40%; height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            transform: rotate(25deg); animation: shine 3.4s infinite;
+        }
+        @keyframes shine { 0% { left: -60%; } 35%, 100% { left: 140%; } }
+        .btn-dark { background: var(--card-light); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+
+        /* Карточка лояльности в стиле MANERA */
+        .vip-card {
+            background: linear-gradient(135deg, #23293a 0%, #10131c 100%);
+            border: 1px solid rgba(245, 197, 24, 0.35); border-radius: 20px;
+            padding: 18px; margin-bottom: 14px; position: relative; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .vip-card::after {
+            content: ""; position: absolute; top: -30%; right: -20%; width: 160px; height: 160px;
+            background: radial-gradient(circle, rgba(245,197,24,0.25), transparent 70%); pointer-events: none;
+        }
+
+        .service-card {
+            background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; padding: 14px; margin-bottom: 10px;
+            display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+        }
+        .service-card:active { transform: scale(0.98); border-color: var(--accent); }
 
         .modal {
             display: none; position: fixed; inset: 0; z-index: 100;
-            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            background: rgba(0,0,0,0.86); backdrop-filter: blur(10px);
             padding: 16px; overflow-y: auto; align-items: center; justify-content: center;
         }
         .modal.open { display: flex; }
         .modal-box {
-            background: var(--card); border: 1px solid rgba(245, 197, 24, 0.35);
-            border-radius: 20px; width: 100%; max-width: 420px; padding: 20px; position: relative;
+            background: #111520; border: 1px solid rgba(245, 197, 24, 0.4);
+            border-radius: 22px; width: 100%; max-width: 420px; padding: 20px; position: relative;
+            animation: popIn 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
         }
-        .close-btn { position: absolute; top: 14px; right: 16px; background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+        .close-btn { position: absolute; top: 14px; right: 16px; background: none; border: none; color: var(--muted); font-size: 26px; cursor: pointer; }
 
         .roulette-wrap {
-            position: relative; width: 100%; height: 130px; background: var(--bg);
-            border-radius: 14px; overflow: hidden; margin: 16px 0; border: 2px solid var(--accent);
+            position: relative; width: 100%; height: 132px; background: var(--bg);
+            border-radius: 16px; overflow: hidden; margin: 16px 0; border: 2px solid var(--accent);
+            box-shadow: inset 0 0 25px rgba(0,0,0,0.9);
         }
         .roulette-pointer {
             position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
-            background: var(--accent); z-index: 10; box-shadow: 0 0 10px var(--accent);
+            background: var(--accent); z-index: 10; box-shadow: 0 0 12px var(--accent);
         }
         .roulette-track { display: flex; height: 100%; align-items: center; will-change: transform; }
         .r-item {
             min-width: 110px; height: 110px; margin: 0 5px; background: var(--card-light);
-            border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; text-align: center;
+            border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.06);
         }
         .r-item img { width: 58px; height: 58px; object-fit: contain; }
-        .r-item span { font-size: 11px; font-weight: 700; margin-top: 4px; color: var(--text); }
+        .r-item span { font-size: 11px; font-weight: 700; margin-top: 4px; }
 
-        .btn {
-            width: 100%; padding: 13px; border: none; border-radius: 12px;
-            font-weight: 800; font-size: 15px; cursor: pointer; transition: opacity 0.2s;
-        }
-        .btn-gold { background: var(--accent); color: #000; box-shadow: 0 4px 15px var(--accent-glow); }
-        .btn-dark { background: var(--card-light); color: var(--text); border: 1px solid rgba(255,255,255,0.1); }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .inv-card { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; text-align: center; }
-        .inv-card img { width: 75px; height: 75px; object-fit: contain; }
-        .inv-actions { display: flex; gap: 6px; margin-top: 8px; }
-        .inv-actions button { flex: 1; padding: 7px 4px; font-size: 11px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
-
-        .card-box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.06); }
+        .card-box { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.07); }
         input, select {
             width: 100%; padding: 11px 12px; margin: 6px 0 12px; background: var(--bg);
-            border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; color: #fff; font-size: 14px;
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 11px; color: #fff; font-size: 14px;
         }
         label { font-size: 12px; color: var(--muted); font-weight: 600; }
 
+        .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .inv-card { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 12px; text-align: center; }
+        .inv-card img { width: 76px; height: 76px; object-fit: contain; }
+        .inv-actions { display: flex; gap: 6px; margin-top: 8px; }
+        .inv-actions button { flex: 1; padding: 8px 4px; font-size: 11px; border-radius: 9px; border: none; font-weight: 800; cursor: pointer; }
+
         .nav {
             position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-            background: rgba(19, 23, 34, 0.96); backdrop-filter: blur(12px);
-            display: flex; border-top: 1px solid rgba(255,255,255,0.08); padding: 8px 4px 14px;
+            background: rgba(13, 17, 26, 0.95); backdrop-filter: blur(16px);
+            display: flex; border-top: 1px solid rgba(255,255,255,0.08); padding: 8px 4px 16px;
         }
         .nav-btn {
             flex: 1; background: none; border: none; color: var(--muted);
-            font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+            font-size: 10px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
         }
         .nav-btn.active { color: var(--accent); }
-        .nav-icon { font-size: 18px; }
+        .nav-btn.active .nav-icon { transform: translateY(-2px) scale(1.18); transition: transform 0.2s; }
+        .nav-icon { font-size: 19px; }
     </style>
 </head>
 <body>
 
-<div class="header">
-    <div class="logo">FOUNDER CASE</div>
+<div class="top-bar">
+    <div class="user-pill">
+        <div class="avatar" id="u-avatar">F</div>
+        <div>
+            <div class="u-sub">FOUNDER CLUB</div>
+            <div class="u-name" id="u-name">Игрок</div>
+        </div>
+    </div>
     <div class="bal-box">
         <span class="bal-val"><span id="balance">0</span> UC</span>
         <button class="btn-plus" onclick="openPayModal()">+</button>
     </div>
 </div>
 
-<!-- КЕЙСЫ -->
+<div class="live-drop" id="live-feed">
+    <div class="live-badge"><span class="dot-pulse"></span>LIVE</div>
+</div>
+
 <div id="sec-cases" class="section active">
+    <div class="bonus-banner">
+        <div>
+            <div style="font-size:11px;color:var(--accent);font-weight:800;">ЕЖЕДНЕВНЫЙ ПОДАРОК</div>
+            <div id="bonus-status-text" style="font-size:14px;font-weight:800;">Забери до 25 UC бесплатно</div>
+        </div>
+        <button id="btn-bonus" class="btn btn-gold" style="width:auto;padding:9px 14px;font-size:12px;" onclick="claimBonus()">ЗАБРАТЬ</button>
+    </div>
     <div class="cases-grid" id="cases-list"></div>
 </div>
 
-<!-- АПГРЕЙД -->
 <div id="sec-upgrade" class="section">
     <div class="card-box">
         <h3 style="margin-bottom:10px;color:var(--accent)">АПГРЕЙД СКИНОВ</h3>
-        <label>1. Выберите ваш предмет из инвентаря:</label>
+        <label>1. Ваш предмет из инвентаря:</label>
         <select id="upg-my-item" onchange="calcUpgrade()"></select>
-        <label>2. Выберите желаемую награду (дороже вашей):</label>
+        <label>2. Желаемая награда:</label>
         <select id="upg-target-item" onchange="calcUpgrade()"></select>
-        <div style="text-align:center;margin:14px 0;">
-            <div style="font-size:13px;color:var(--muted)">Шанс успеха</div>
-            <div id="upg-chance" style="font-size:32px;font-weight:900;color:var(--accent)">0%</div>
+        <div style="text-align:center;margin:16px 0;background:var(--bg);padding:14px;border-radius:14px;border:1px solid rgba(245,197,24,0.2);">
+            <div style="font-size:12px;color:var(--muted)">Шанс прокачки (повышенный)</div>
+            <div id="upg-chance" style="font-size:34px;font-weight:900;color:var(--accent)">0%</div>
         </div>
-        <button class="btn btn-gold" id="btn-do-upgrade" onclick="doUpgrade()">ПРОКАЧАТЬ</button>
+        <button class="btn btn-gold" onclick="doUpgrade()">ПРОКАЧАТЬ</button>
     </div>
 </div>
 
-<!-- ИНВЕНТАРЬ -->
 <div id="sec-inv" class="section">
     <h3 style="margin-bottom:12px;">ВАШ ИНВЕНТАРЬ</h3>
     <div class="inv-grid" id="inv-list"></div>
 </div>
 
-<!-- РЕФЕРАЛЫ -->
 <div id="sec-ref" class="section">
+    <div class="vip-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-weight:900;letter-spacing:1px;color:var(--accent);">/// FOUNDER CLUB</span>
+            <span style="font-size:11px;background:rgba(245,197,24,0.18);color:var(--accent);padding:3px 8px;border-radius:6px;font-weight:800;">VIP STATUS</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Партнерский кэшбэк</div>
+        <div style="font-size:26px;font-weight:900;margin-bottom:12px;">10% <span style="font-size:13px;color:var(--muted);font-weight:600;">от пополнений друзей</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+            <span id="card-holder-name">MOHITO PLAYER</span>
+            <span>ID: <b id="card-holder-id" style="color:#fff;">000000</b></span>
+        </div>
+    </div>
+
     <div class="card-box">
-        <h3 style="color:var(--accent);margin-bottom:8px;">ПАРТНЕРСКАЯ ПРОГРАММА</h3>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Получайте <b>10% в UC</b> с каждого пополнения приглашенных друзей!</p>
-        <div style="display:flex;gap:10px;margin-bottom:14px;">
-            <div style="flex:1;background:var(--bg);padding:12px;border-radius:12px;text-align:center;">
-                <div style="font-size:12px;color:var(--muted)">Друзей</div>
-                <div id="ref-count" style="font-size:20px;font-weight:800;">0</div>
+        <h3 style="color:var(--accent);margin-bottom:8px;font-size:15px;">АКТИВИРОВАТЬ ПРОМОКОД</h3>
+        <div style="display:flex;gap:8px;">
+            <input type="text" id="promo-input" placeholder="Например: FOUNDER" style="margin:0;text-transform:uppercase;">
+            <button class="btn btn-gold" style="width:auto;padding:0 18px;" onclick="usePromo()">ОК</button>
+        </div>
+    </div>
+
+    <div class="card-box">
+        <div style="display:flex;gap:10px;margin-bottom:12px;">
+            <div style="flex:1;background:var(--bg);padding:10px;border-radius:12px;text-align:center;">
+                <div style="font-size:11px;color:var(--muted)">Приглашено</div>
+                <div id="ref-count" style="font-size:19px;font-weight:900;">0</div>
             </div>
-            <div style="flex:1;background:var(--bg);padding:12px;border-radius:12px;text-align:center;">
-                <div style="font-size:12px;color:var(--muted)">Заработано</div>
-                <div id="ref-earn" style="font-size:20px;font-weight:800;color:var(--accent)">0 UC</div>
+            <div style="flex:1;background:var(--bg);padding:10px;border-radius:12px;text-align:center;">
+                <div style="font-size:11px;color:var(--muted)">Заработано</div>
+                <div id="ref-earn" style="font-size:19px;font-weight:900;color:var(--accent)">0 UC</div>
             </div>
         </div>
-        <label>Ваша реферальная ссылка:</label>
         <input type="text" id="ref-link" readonly>
-        <button class="btn btn-gold" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button>
+        <button class="btn btn-gold" onclick="copyRef()">СКОПИРОВАТЬ РЕФ. ССЫЛКУ</button>
+    </div>
+
+    <h4 style="margin:16px 0 10px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:0.8px;">Наши другие сервисы</h4>
+
+    <div class="service-card" onclick="openBot('uc_mohito_bot')">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:rgba(245,197,24,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;">💎</div>
+            <div>
+                <div style="font-weight:800;font-size:14px;">MOHITO UC SHOP</div>
+                <div style="font-size:11px;color:var(--muted);">Магазин UC по самым низким ценам</div>
+            </div>
+        </div>
+        <div style="color:var(--accent);font-weight:900;">&rarr;</div>
+    </div>
+
+    <div class="service-card" onclick="openBot('founder_rent')">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:rgba(59,130,246,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;">🎮</div>
+            <div>
+                <div style="font-weight:800;font-size:14px;">FOUNDER RENT</div>
+                <div style="font-size:11px;color:var(--muted);">Аренда топовых аккаунтов PUBG Mobile</div>
+            </div>
+        </div>
+        <div style="color:var(--accent);font-weight:900;">&rarr;</div>
+    </div>
+
+    <div class="service-card" onclick="contactManager()">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;">💬</div>
+            <div>
+                <div style="font-weight:800;font-size:14px;">ПОДДЕРЖКА / ОПЛАТА СБП</div>
+                <div style="font-size:11px;color:var(--muted);">Пополнение рублями 1 ₽ = 1.5 UC</div>
+            </div>
+        </div>
+        <div style="color:var(--accent);font-weight:900;">&rarr;</div>
     </div>
 </div>
 
-<!-- АДМИНКА -->
 <div id="sec-admin" class="section">
     <div class="card-box">
         <h3 style="color:var(--accent);margin-bottom:10px;">ВЫДАЧА UC (ОПЛАТА СБП)</h3>
         <label>Telegram ID пользователя:</label>
         <input type="number" id="adm-uid" placeholder="Например: 123456789">
-        <label>Сумма в рублях (курс 1 ₽ = 1.5 UC):</label>
+        <label>Сумма в рублях (1 ₽ = 1.5 UC):</label>
         <input type="number" id="adm-rub" placeholder="Например: 100" oninput="document.getElementById('adm-uc-calc').innerText = (this.value * 1.5).toFixed(1)">
         <div style="font-size:13px;margin-bottom:10px;">Будет начислено: <b id="adm-uc-calc" style="color:var(--accent)">0</b> UC</div>
         <button class="btn btn-gold" onclick="adminGiveBalance()">НАЧИСЛИТЬ UC</button>
+    </div>
+
+    <div class="card-box">
+        <h3 style="color:var(--accent);margin-bottom:10px;">СОЗДАТЬ ПРОМОКОД</h3>
+        <input type="text" id="adm-p-code" placeholder="Код (например: BONUS50)">
+        <input type="number" id="adm-p-reward" placeholder="Награда в UC (например: 50)">
+        <input type="number" id="adm-p-uses" placeholder="Количество активаций (например: 20)">
+        <button class="btn btn-gold" onclick="adminCreatePromo()">СОЗДАТЬ ПРОМОКОД</button>
     </div>
 
     <div class="card-box">
@@ -186,13 +359,13 @@
     </div>
 
     <div class="card-box">
-        <h3 style="color:var(--accent);margin-bottom:10px;">РЕДАКТОР КЕЙСОВ (JSON)</h3>
+        <h3 style="color:var(--accent);margin-bottom:10px;">РЕДАКТОР КЕЙСОВ И ШАНСОВ</h3>
         <textarea id="adm-cases-json" rows="10" style="width:100%;background:var(--bg);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:10px;font-family:monospace;font-size:12px;"></textarea>
         <button class="btn btn-gold" style="margin-top:10px;" onclick="adminSaveCases()">СОХРАНИТЬ КЕЙСЫ</button>
     </div>
 </div>
 
-<!-- МОДАЛКА ОТКРЫТИЯ КЕЙСА -->
+<!-- МОДАЛКА КЕЙСА -->
 <div id="modal-case" class="modal">
     <div class="modal-box">
         <button class="close-btn" onclick="closeModal('modal-case')">&times;</button>
@@ -226,23 +399,51 @@
     <button class="nav-btn active" onclick="switchTab('cases', this)"><span class="nav-icon">📦</span>Кейсы</button>
     <button class="nav-btn" onclick="switchTab('upgrade', this)"><span class="nav-icon">⚡</span>Апгрейд</button>
     <button class="nav-btn" onclick="switchTab('inv', this)"><span class="nav-icon">🎒</span>Инвентарь</button>
-    <button class="nav-btn" onclick="switchTab('ref', this)"><span class="nav-icon">👥</span>Друзья</button>
+    <button class="nav-btn" onclick="switchTab('ref', this)"><span class="nav-icon">👤</span>Профиль</button>
 </div>
 
 <script>
     const tg = window.Telegram.WebApp;
     tg.expand();
 
-    const user = tg.initDataUnsafe?.user || { id: 1840933144, username: "test_user" };
-    let state = { balance: 0, inventory: [], cases: [], is_admin: false, manager: "founder_case_support", ref_link: "" };
+    const user = tg.initDataUnsafe?.user || { id: 1840933144, first_name: "mohito", username: "mohito" };
+    document.getElementById("u-name").innerText = user.first_name || user.username || "Игрок";
+    document.getElementById("card-holder-name").innerText = (user.first_name || user.username || "PLAYER").toUpperCase();
+    document.getElementById("card-holder-id").innerText = user.id;
+    if (user.photo_url) {
+        document.getElementById("u-avatar").innerHTML = `<img src="${user.photo_url}">`;
+    } else {
+        document.getElementById("u-avatar").innerText = (user.first_name || "F").toUpperCase();
+    }
+
+    let state = { balance: 0, inventory: [], cases: [], live: [], is_admin: false, manager: "founder_case_support", ref_link: "" };
     let activeCase = null;
     let isSpinning = false;
+
+    const demoDrops = [
+        { user: "Alex_PUBG", name: "60 UC" },
+        { user: "Killa_M4", name: "M416 Ледник" },
+        { user: "Sniper77", name: "325 UC" },
+        { user: "Vova_UC", name: "660 UC (RP)" }
+    ];
+
+    function renderLiveFeed() {
+        const feed = document.getElementById("live-feed");
+        feed.innerHTML = '<div class="live-badge"><span class="dot-pulse"></span>LIVE</div>';
+        const list = (state.live && state.live.length) ? state.live : demoDrops;
+        list.forEach(d => {
+            const pill = document.createElement("div");
+            pill.className = "drop-pill";
+            pill.innerHTML = `<span style="color:var(--muted)">${d.user}:</span> <b style="color:var(--accent)">${d.name}</b>`;
+            feed.appendChild(pill);
+        });
+    }
 
     async function api(url, body = {}) {
         const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ user_id: user.id, username: user.username || "", ...body })
+            body: JSON.stringify({ user_id: user.id, username: user.first_name || user.username || "", ...body })
         });
         return await res.json();
     }
@@ -255,6 +456,19 @@
         document.getElementById("ref-earn").innerText = (state.ref_earnings || 0) + " UC";
         document.getElementById("ref-link").value = state.ref_link || "";
 
+        const bBtn = document.getElementById("btn-bonus");
+        const bTxt = document.getElementById("bonus-status-text");
+        if (state.bonus_ready) {
+            bBtn.disabled = false;
+            bBtn.innerText = "ЗАБРАТЬ";
+            bTxt.innerText = "Забери до 25 UC бесплатно";
+        } else {
+            bBtn.disabled = true;
+            bBtn.innerText = "ПОЛУЧЕНО";
+            const hrs = Math.ceil((state.next_bonus_in || 0) / 3600);
+            bTxt.innerText = `Следующий через ~${hrs} ч.`;
+        }
+
         if (state.is_admin && !document.getElementById("nav-admin-btn")) {
             const btn = document.createElement("button");
             btn.id = "nav-admin-btn";
@@ -265,9 +479,29 @@
             document.getElementById("adm-cases-json").value = JSON.stringify(state.cases, null, 2);
         }
 
+        renderLiveFeed();
         renderCases();
         renderInventory();
         renderUpgradeSelects();
+    }
+
+    async function claimBonus() {
+        const res = await api("/api/bonus");
+        if (res.error) return alert(res.error);
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        alert(`Подарок получен: +${res.reward} UC!`);
+        await loadData();
+    }
+
+    async function usePromo() {
+        const code = document.getElementById("promo-input").value.trim();
+        if (!code) return;
+        const res = await api("/api/promo", { code });
+        if (res.error) return alert(res.error);
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        document.getElementById("promo-input").value = "";
+        alert(`Промокод активирован! Начислено +${res.reward} UC`);
+        await loadData();
     }
 
     function switchTab(tab, el) {
@@ -327,6 +561,7 @@
         }
 
         isSpinning = true;
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
         const winItem = res.item;
         const track = document.getElementById("roulette-track");
         const winIndex = 35;
@@ -349,6 +584,7 @@
         setTimeout(async () => {
             isSpinning = false;
             btn.disabled = false;
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
             alert(`Поздравляем! Вы выиграли: ${winItem.name} (${winItem.price} UC)`);
             await loadData();
         }, 4400);
@@ -360,15 +596,7 @@
         state.inventory.forEach(it => {
             const div = document.createElement("div");
             div.className = "inv-card";
-            div.innerHTML = `
-                <img src="${it.image}">
-                <div style="font-size:13px;font-weight:800;margin:4px 0;">${it.name}</div>
-                <div style="font-size:12px;color:var(--accent);font-weight:700;">${it.price} UC</div>
-                <div class="inv-actions">
-                    <button style="background:var(--card-light);color:#fff;" onclick="sellItem(${it.id})">Продать</button>
-                    <button style="background:var(--accent);color:#000;" onclick="withdrawItem(${it.id})">Вывести</button>
-                </div>
-            `;
+            div.innerHTML = `<img src="${it.image}"><div style="font-size:13px;font-weight:800;margin:4px 0;">${it.name}</div><div style="font-size:12px;color:var(--accent);font-weight:700;">${it.price} UC</div><div class="inv-actions"><button style="background:var(--card-light);color:#fff;" onclick="sellItem(${it.id})">Продать</button><button style="background:var(--accent);color:#000;" onclick="withdrawItem(${it.id})">Вывести</button></div>`;
             box.appendChild(div);
         });
     }
@@ -393,6 +621,7 @@
         const trgSel = document.getElementById("upg-target-item");
         mySel.innerHTML = "";
         trgSel.innerHTML = "";
+
         state.inventory.forEach(it => {
             mySel.innerHTML += `<option value="${it.id}" data-price="${it.price}">${it.name} (${it.price} UC)</option>`;
         });
@@ -418,7 +647,7 @@
             document.getElementById("upg-chance").innerText = "Выберите дороже";
             return;
         }
-        const ch = Math.min(75, Math.max(5, ((p1 / p2) * 85).toFixed(2)));
+        const ch = Math.min(80, Math.max(8, ((p1 / p2) * 92).toFixed(2)));
         document.getElementById("upg-chance").innerText = ch + "%";
     }
 
@@ -434,6 +663,7 @@
             target_image: trgOpt.dataset.img
         });
         if (res.error) return alert(res.error);
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(res.win ? "success" : "error");
         alert(res.win ? `УСПЕХ! Вы получили ${res.item.name}!` : "Неудача! Предмет сгорел.");
         await loadData();
     }
@@ -454,6 +684,10 @@
         }
     }
 
+    function openBot(username) {
+        tg.openTelegramLink(`https://t.me{username}`);
+    }
+
     function contactManager() {
         tg.openTelegramLink(`https://t.me{state.manager}`);
     }
@@ -472,6 +706,15 @@
         const res = await api("/api/admin/balance", { admin_id: user.id, target_user_id: targetUid, amount_uc: Math.round(rub * 1.5 * 100) / 100 });
         if (res.error) return alert(res.error);
         alert("Баланс успешно начислен!");
+    }
+
+    async function adminCreatePromo() {
+        const code = document.getElementById("adm-p-code").value.trim();
+        const reward = parseFloat(document.getElementById("adm-p-reward").value || 0);
+        const uses = parseInt(document.getElementById("adm-p-uses").value || 10);
+        const res = await api("/api/admin/promo", { code, reward, uses });
+        if (res.error) return alert(res.error);
+        alert(`Промокод ${code.toUpperCase()} создан!`);
     }
 
     async function uploadImage() {
@@ -500,4 +743,3 @@
 </script>
 </body>
 </html>
-
