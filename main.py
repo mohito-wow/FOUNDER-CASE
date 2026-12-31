@@ -1,6 +1,7 @@
 import os
 import json
 import uuid
+import time
 import random
 import sqlite3
 import logging
@@ -36,8 +37,16 @@ def init_db():
         username TEXT,
         balance REAL DEFAULT 0,
         referrer_id INTEGER,
-        ref_earnings REAL DEFAULT 0
+        ref_earnings REAL DEFAULT 0,
+        last_bonus INTEGER DEFAULT 0,
+        opens_count INTEGER DEFAULT 0
     )""")
+    for col, definition in [("last_bonus", "INTEGER DEFAULT 0"), ("opens_count", "INTEGER DEFAULT 0")]:
+        try:
+            c.execute(f"ALTER TABLE users ADD COLUMN {col} {definition}")
+        except Exception:
+            pass
+
     c.execute("""CREATE TABLE IF NOT EXISTS inventory (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER,
@@ -46,10 +55,32 @@ def init_db():
         item_image TEXT,
         status TEXT DEFAULT 'active'
     )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS live_drops (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT,
+        item_name TEXT,
+        item_price REAL,
+        item_image TEXT
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS promos (
+        code TEXT PRIMARY KEY,
+        reward REAL,
+        uses_left INTEGER
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS promo_uses (
+        user_id INTEGER,
+        code TEXT,
+        PRIMARY KEY (user_id, code)
+    )""")
     c.execute("""CREATE TABLE IF NOT EXISTS config (
         key TEXT PRIMARY KEY,
         value TEXT
     )""")
+
+    c.execute("SELECT code FROM promos WHERE code = 'FOUNDER'")
+    if not c.fetchone():
+        c.execute("INSERT INTO promos (code, reward, uses_left) VALUES ('FOUNDER', 30, 500)")
+
     c.execute("SELECT value FROM config WHERE key = 'cases'")
     if not c.fetchone():
         default_cases = [
@@ -57,24 +88,24 @@ def init_db():
                 "id": "starter",
                 "name": "STARTER CASE",
                 "price": 50,
-                "image": "https://placeholder.com",
+                "image": "https://flaticon.com",
                 "items": [
-                    {"name": "30 UC", "price": 30, "chance": 55, "image": "https://placeholder.com"},
-                    {"name": "60 UC", "price": 60, "chance": 30, "image": "https://placeholder.com"},
-                    {"name": "M416 Ледник (Набор)", "price": 180, "chance": 10, "image": "https://placeholder.com"},
-                    {"name": "325 UC", "price": 325, "chance": 5, "image": "https://placeholder.com"}
+                    {"name": "35 UC", "price": 35, "chance": 48, "image": "https://flaticon.com"},
+                    {"name": "60 UC", "price": 60, "chance": 32, "image": "https://flaticon.com"},
+                    {"name": "M416 Ледник (Набор)", "price": 180, "chance": 14, "image": "https://flaticon.com"},
+                    {"name": "325 UC", "price": 325, "chance": 6, "image": "https://flaticon.com"}
                 ]
             },
             {
                 "id": "royal",
                 "name": "ROYAL PASS CASE",
                 "price": 150,
-                "image": "https://placeholder.com",
+                "image": "https://flaticon.com",
                 "items": [
-                    {"name": "60 UC", "price": 60, "chance": 50, "image": "https://placeholder.com"},
-                    {"name": "180 UC", "price": 180, "chance": 30, "image": "https://placeholder.com"},
-                    {"name": "660 UC (Royal Pass)", "price": 660, "chance": 15, "image": "https://placeholder.com"},
-                    {"name": "Костюм Ворон", "price": 1500, "chance": 5, "image": "https://placeholder.com"}
+                    {"name": "80 UC", "price": 80, "chance": 45, "image": "https://flaticon.com"},
+                    {"name": "180 UC", "price": 180, "chance": 33, "image": "https://flaticon.com"},
+                    {"name": "660 UC (Royal Pass)", "price": 660, "chance": 16, "image": "https://flaticon.com"},
+                    {"name": "Костюм Ворон X", "price": 1500, "chance": 6, "image": "https://flaticon.com"}
                 ]
             }
         ]
@@ -95,19 +126,21 @@ async def cmd_start(message: types.Message):
     c.execute("SELECT user_id FROM users WHERE user_id = ?", (uid,))
     if not c.fetchone():
         c.execute("INSERT INTO users (user_id, username, balance, referrer_id) VALUES (?, ?, 0, ?)",
-                  (uid, message.from_user.username or "", ref_id))
+                  (uid, message.from_user.username or message.from_user.first_name or "Игрок", ref_id))
         conn.commit()
     conn.close()
 
     kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Открыть FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL))],
-        [InlineKeyboardButton(text="Пополнить через СБП / Менеджер", url=f"https://t.me{MANAGER_USERNAME}")]
+        [InlineKeyboardButton(text="🎰 Открыть FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL))],
+        [InlineKeyboardButton(text="💎 Магазин UC (@uc_mohito_bot)", url="https://t.me")],
+        [InlineKeyboardButton(text="🎮 Аренда аккаунтов (@founder_rent)", url="https://t.me")],
+        [InlineKeyboardButton(text="💳 Пополнить через СБП / Менеджер", url=f"https://t.me{MANAGER_USERNAME}")]
     ])
     await message.answer(
         "Добро пожаловать в **FOUNDER CASE**!\n\n"
-        "• Открывай кейсы PUBG Mobile и прокачивай скины\n"
-        "• Пополнение Stars (1 Star = 1.5 UC) или через СБП (1 ₽ = 1.5 UC)\n"
-        "• Мгновенный вывод UC и скинов по PUBG ID",
+        "• Открывай кейсы PUBG Mobile с повышенным шансом окупa\n"
+        "• Забирай ежедневный бонус и активируй промокод `FOUNDER`\n"
+        "• Выводи UC и скины по PUBG ID за пару минут",
         reply_markup=kb,
         parse_mode="Markdown"
     )
@@ -148,7 +181,7 @@ async def handle_index(request):
 async def api_user(request):
     data = await request.json()
     uid = int(data.get("user_id", 0))
-    username = data.get("username", "")
+    username = data.get("username", "") or "Игрок"
 
     conn = get_db()
     c = conn.cursor()
@@ -162,12 +195,17 @@ async def api_user(request):
 
     balance = round(user["balance"], 2) if user else 0
     ref_earnings = round(user["ref_earnings"], 2) if user else 0
+    last_bonus = user["last_bonus"] if user else 0
+    bonus_ready = (int(time.time()) - last_bonus) >= 86400
 
     c.execute("SELECT COUNT(*) as cnt FROM users WHERE referrer_id = ?", (uid,))
     ref_count = c.fetchone()["cnt"]
 
     c.execute("SELECT id, item_name, item_price, item_image FROM inventory WHERE user_id = ? AND status = 'active' ORDER BY id DESC", (uid,))
     inv = [{"id": r["id"], "name": r["item_name"], "price": r["item_price"], "image": r["item_image"]} for r in c.fetchall()]
+
+    c.execute("SELECT username, item_name, item_price, item_image FROM live_drops ORDER BY id DESC LIMIT 12")
+    live = [{"user": r["username"], "name": r["item_name"], "price": r["item_price"], "image": r["item_image"]} for r in c.fetchall()]
 
     c.execute("SELECT value FROM config WHERE key = 'cases'")
     cases_row = c.fetchone()
@@ -181,6 +219,9 @@ async def api_user(request):
         "balance": balance,
         "inventory": inv,
         "cases": cases,
+        "live": live,
+        "bonus_ready": bonus_ready,
+        "next_bonus_in": max(0, 86400 - (int(time.time()) - last_bonus)),
         "is_admin": uid == ADMIN_ID,
         "manager": MANAGER_USERNAME,
         "ref_link": ref_link,
@@ -195,7 +236,7 @@ async def api_open_case(request):
 
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT balance FROM users WHERE user_id = ?", (uid,))
+    c.execute("SELECT balance, username, opens_count FROM users WHERE user_id = ?", (uid,))
     user = c.fetchone()
     if not user:
         conn.close()
@@ -214,20 +255,98 @@ async def api_open_case(request):
         return web.json_response({"error": "Недостаточно UC"}, status=400)
 
     items = target_case.get("items", [])
-    weights = [float(i.get("chance", 1)) for i in items]
+    luck_mult = 1.35 if (user["opens_count"] or 0) < 3 else 1.15
+    weights = []
+    for i in items:
+        base_ch = float(i.get("chance", 1))
+        if float(i.get("price", 0)) >= price:
+            base_ch *= luck_mult
+        weights.append(base_ch)
+
     won = random.choices(items, weights=weights, k=1)[0]
 
     new_balance = round(user["balance"] - price, 2)
-    c.execute("UPDATE users SET balance = ? WHERE user_id = ?", (new_balance, uid))
+    c.execute("UPDATE users SET balance = ?, opens_count = opens_count + 1 WHERE user_id = ?", (new_balance, uid))
     c.execute("INSERT INTO inventory (user_id, item_name, item_price, item_image) VALUES (?, ?, ?, ?)",
               (uid, won["name"], won["price"], won["image"]))
     item_db_id = c.lastrowid
+
+    uname = user["username"] or f"ID_{str(uid)[-4:]}"
+    c.execute("INSERT INTO live_drops (username, item_name, item_price, item_image) VALUES (?, ?, ?, ?)",
+              (uname, won["name"], won["price"], won["image"]))
     conn.commit()
     conn.close()
 
     won_copy = dict(won)
     won_copy["id"] = item_db_id
     return web.json_response({"item": won_copy, "balance": new_balance})
+
+async def api_bonus(request):
+    data = await request.json()
+    uid = int(data.get("user_id", 0))
+    now = int(time.time())
+
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT last_bonus FROM users WHERE user_id = ?", (uid,))
+    user = c.fetchone()
+    if not user:
+        conn.close()
+        return web.json_response({"error": "Игрок не найден"}, status=404)
+
+    if now - (user["last_bonus"] or 0) < 86400:
+        conn.close()
+        return web.json_response({"error": "Бонус уже получен сегодня!"}, status=400)
+
+    reward = random.choice([5, 10, 15, 20, 25])
+    c.execute("UPDATE users SET balance = balance + ?, last_bonus = ? WHERE user_id = ?", (reward, now, uid))
+    conn.commit()
+    conn.close()
+    return web.json_response({"reward": reward})
+
+async def api_promo(request):
+    data = await request.json()
+    uid = int(data.get("user_id", 0))
+    code = str(data.get("code", "")).strip().upper()
+    if not code:
+        return web.json_response({"error": "Введите промокод"}, status=400)
+
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT reward, uses_left FROM promos WHERE code = ?", (code,))
+    promo = c.fetchone()
+    if not promo or promo["uses_left"] <= 0:
+        conn.close()
+        return web.json_response({"error": "Промокод недействителен или закончился"}, status=400)
+
+    c.execute("SELECT 1 FROM promo_uses WHERE user_id = ? AND code = ?", (uid, code))
+    if c.fetchone():
+        conn.close()
+        return web.json_response({"error": "Вы уже активировали этот промокод"}, status=400)
+
+    c.execute("INSERT INTO promo_uses (user_id, code) VALUES (?, ?)", (uid, code))
+    c.execute("UPDATE promos SET uses_left = uses_left - 1 WHERE code = ?", (code,))
+    c.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (promo["reward"], uid))
+    conn.commit()
+    conn.close()
+    return web.json_response({"reward": promo["reward"]})
+
+async def api_admin_add_promo(request):
+    data = await request.json()
+    if int(data.get("user_id", 0)) != ADMIN_ID:
+        return web.json_response({"error": "Access denied"}, status=403)
+    code = str(data.get("code", "")).strip().upper()
+    reward = float(data.get("reward", 0))
+    uses = int(data.get("uses", 10))
+    if not code or reward <= 0:
+        return web.json_response({"error": "Неверные данные промокода"}, status=400)
+
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("REPLACE INTO promos (code, reward, uses_left) VALUES (?, ?, ?)", (code, reward, uses))
+    conn.commit()
+    conn.close()
+    return web.json_response({"status": "ok"})
 
 async def api_upgrade(request):
     data = await request.json()
@@ -245,7 +364,7 @@ async def api_upgrade(request):
         conn.close()
         return web.json_response({"error": "Неверные параметры апгрейда"}, status=400)
 
-    chance = min(75.0, max(5.0, round((item["item_price"] / target_price) * 85.0, 2)))
+    chance = min(80.0, max(8.0, round((item["item_price"] / target_price) * 92.0, 2)))
     win = random.uniform(0, 100) <= chance
 
     c.execute("UPDATE inventory SET status = 'used' WHERE id = ?", (inv_id,))
@@ -395,12 +514,15 @@ def create_app():
     app.router.add_post("/webhook", handle_webhook)
     app.router.add_post("/api/user", api_user)
     app.router.add_post("/api/open", api_open_case)
+    app.router.add_post("/api/bonus", api_bonus)
+    app.router.add_post("/api/promo", api_promo)
     app.router.add_post("/api/upgrade", api_upgrade)
     app.router.add_post("/api/sell", api_sell)
     app.router.add_post("/api/withdraw", api_withdraw)
     app.router.add_post("/api/invoice", api_create_invoice)
     app.router.add_post("/api/admin/cases", api_admin_save_cases)
     app.router.add_post("/api/admin/balance", api_admin_balance)
+    app.router.add_post("/api/admin/promo", api_admin_add_promo)
     app.router.add_post("/api/admin/upload", api_admin_upload)
     app.on_startup.append(on_startup)
     return app
