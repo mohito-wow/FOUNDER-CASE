@@ -1,431 +1,410 @@
 import os
 import json
+import uuid
 import random
 import sqlite3
-import asyncio
-from datetime import datetime
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+import logging
+from aiohttp import web
 from aiogram import Bot, Dispatcher, types, F
-from aiogram.filters import CommandStart
+from aiogram.filters import Command
 from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton, LabeledPrice, PreCheckoutQuery
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "ВСТАВЬТЕ_ВАШ_ТОКЕН_БОТА")
-ADMIN_ID = int(os.getenv("ADMIN_ID", "1840933144"))
-MANAGER_USERNAME = os.getenv("MANAGER_USERNAME", "PayBot_support").replace("@", "")
-WEBAPP_URL = os.getenv("RENDER_EXTERNAL_URL", "https://onrender.com")
+logging.basicConfig(level=logging.INFO)
 
-# Курсы валют
-UC_RATE_RUB = 1.4      # 1 UC = 1.4 рубля
-STAR_RATE_RUB = 1.3    # 1 Star = 1.3 рубля
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+WEBAPP_URL = os.getenv("WEBAPP_URL", "")
+ADMIN_ID = int(os.getenv("ADMIN_ID", "1840933144"))
+MANAGER_USERNAME = os.getenv("MANAGER_USERNAME", "founder_case_support").replace("@", "")
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
-app = FastAPI()
 
-BOT_USERNAME = ""
+DB_PATH = "founder_case.db"
+UPLOAD_DIR = "uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-# База данных SQLite
-conn = sqlite3.connect("founder_case.db", check_same_thread=False)
-cursor = conn.cursor()
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS users (
-    user_id INTEGER PRIMARY KEY,
-    username TEXT,
-    balance REAL DEFAULT 20.0,
-    ref_by INTEGER DEFAULT 0,
-    ref_count INTEGER DEFAULT 0,
-    ref_earned REAL DEFAULT 0.0
-)
-""")
-
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS inventory (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER,
-    skin_id TEXT,
-    name TEXT,
-    rarity TEXT,
-    price_uc REAL,
-    img TEXT,
-    status TEXT DEFAULT 'active'
-)
-""")
-conn.commit()
-
-# База скинов (дорогие и олд вещи PUBG Mobile)
-SKINS = [
-    {"id": "p250_sand", "name": "P92 «Песчаная буря»", "rarity": "common", "price_uc": 15, "img": "🔫"},
-    {"id": "ump_carbon", "name": "UMP45 «Карбон»", "rarity": "common", "price_uc": 35, "img": "🔫"},
-    {"id": "kar98_gold", "name": "Kar98K «Золотой дракон»", "rarity": "rare", "price_uc": 120, "img": "🎯"},
-    {"id": "akm_hell", "name": "AKM «Адское пламя» (Old)", "rarity": "epic", "price_uc": 450, "img": "🔥"},
-    {"id": "m416_tech", "name": "M416 «Техноядро»", "rarity": "epic", "price_uc": 680, "img": "⚡"},
-    {"id": "set_mummy", "name": "Костюм «Мумия» (Олд Сет)", "rarity": "mythic", "price_uc": 1850, "img": "🧟"},
-    {"id": "m416_glacier", "name": "M416 «Ледник» (Фулл)", "rarity": "mythic", "price_uc": 2400, "img": "❄️"},
-    {"id": "m416_fool", "name": "M416 «Шут» (Old 4 Season)", "rarity": "legendary", "price_uc": 3600, "img": "🃏"},
-    {"id": "x_raven", "name": "Костюм-X «Кровавый Ворон»", "rarity": "legendary", "price_uc": 4900, "img": "🦅"},
-    {"id": "x_poseidon", "name": "Костюм-X «Посейдон»", "rarity": "legendary", "price_uc": 5500, "img": "🔱"},
-    {"id": "old_s2_mask", "name": "Маска и сет 2 Сезона (Олд)", "rarity": "legendary", "price_uc": 7200, "img": "👑"}
-]
-
-SKINS_MAP = {s["id"]: s for s in SKINS}
-
-# Кейсы на разные шансы
-CASES = [
-    {
-        "id": "starter",
-        "name": "СТАРТОВЫЙ ПАК",
-        "price_uc": 20,
-        "badge": "ХИТ",
-        "img": "📦",
-        "items": [
-            {"skin_id": "p250_sand", "weight": 65},
-            {"skin_id": "ump_carbon", "weight": 25},
-            {"skin_id": "kar98_gold", "weight": 8},
-            {"skin_id": "akm_hell", "weight": 2}
+def init_db():
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("""CREATE TABLE IF NOT EXISTS users (
+        user_id INTEGER PRIMARY KEY,
+        username TEXT,
+        balance REAL DEFAULT 0,
+        referrer_id INTEGER,
+        ref_earnings REAL DEFAULT 0
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS inventory (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        item_name TEXT,
+        item_price REAL,
+        item_image TEXT,
+        status TEXT DEFAULT 'active'
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS config (
+        key TEXT PRIMARY KEY,
+        value TEXT
+    )""")
+    c.execute("SELECT value FROM config WHERE key = 'cases'")
+    if not c.fetchone():
+        default_cases = [
+            {
+                "id": "starter",
+                "name": "STARTER CASE",
+                "price": 50,
+                "image": "https://placeholder.com",
+                "items": [
+                    {"name": "30 UC", "price": 30, "chance": 55, "image": "https://placeholder.com"},
+                    {"name": "60 UC", "price": 60, "chance": 30, "image": "https://placeholder.com"},
+                    {"name": "M416 Ледник (Набор)", "price": 180, "chance": 10, "image": "https://placeholder.com"},
+                    {"name": "325 UC", "price": 325, "chance": 5, "image": "https://placeholder.com"}
+                ]
+            },
+            {
+                "id": "royal",
+                "name": "ROYAL PASS CASE",
+                "price": 150,
+                "image": "https://placeholder.com",
+                "items": [
+                    {"name": "60 UC", "price": 60, "chance": 50, "image": "https://placeholder.com"},
+                    {"name": "180 UC", "price": 180, "chance": 30, "image": "https://placeholder.com"},
+                    {"name": "660 UC (Royal Pass)", "price": 660, "chance": 15, "image": "https://placeholder.com"},
+                    {"name": "Костюм Ворон", "price": 1500, "chance": 5, "image": "https://placeholder.com"}
+                ]
+            }
         ]
-    },
-    {
-        "id": "glacier_hunt",
-        "name": "ОХОТА ЗА ЛЕДНИКОМ",
-        "price_uc": 149,
-        "badge": "ТОП ШАНС",
-        "img": "❄️",
-        "items": [
-            {"skin_id": "ump_carbon", "weight": 45},
-            {"skin_id": "kar98_gold", "weight": 35},
-            {"skin_id": "m416_tech", "weight": 14},
-            {"skin_id": "m416_glacier", "weight": 6}
-        ]
-    },
-    {
-        "id": "old_seasons",
-        "name": "ОЛД ЛЕГЕНДЫ (2–6 СЕЗОН)",
-        "price_uc": 390,
-        "badge": "OLD RARE",
-        "img": "👑",
-        "items": [
-            {"skin_id": "kar98_gold", "weight": 40},
-            {"skin_id": "akm_hell", "weight": 35},
-            {"skin_id": "set_mummy", "weight": 15},
-            {"skin_id": "m416_fool", "weight": 7},
-            {"skin_id": "old_s2_mask", "weight": 3}
-        ]
-    },
-    {
-        "id": "x_suits",
-        "name": "КОСТЮМЫ-X ЭЛИТА",
-        "price_uc": 790,
-        "badge": "MYTHIC",
-        "img": "🦅",
-        "items": [
-            {"skin_id": "m416_tech", "weight": 45},
-            {"skin_id": "set_mummy", "weight": 30},
-            {"skin_id": "m416_glacier", "weight": 15},
-            {"skin_id": "x_raven", "weight": 6},
-            {"skin_id": "x_poseidon", "weight": 4}
-        ]
-    },
-    {
-        "id": "all_in_old",
-        "name": "ОЛД ALL-IN (50/50)",
-        "price_uc": 1990,
-        "badge": "РИСК",
-        "img": "💎",
-        "items": [
-            {"skin_id": "akm_hell", "weight": 50},
-            {"skin_id": "m416_fool", "weight": 25},
-            {"skin_id": "x_poseidon", "weight": 15},
-            {"skin_id": "old_s2_mask", "weight": 10}
-        ]
-    }
-]
+        c.execute("INSERT INTO config (key, value) VALUES ('cases', ?)", (json.dumps(default_cases, ensure_ascii=False),))
+    conn.commit()
+    conn.close()
 
-live_drops = [
-    {"user": "Alex_PUBG", "skin": "M416 «Ледник»", "img": "❄️"},
-    {"user": "Killer777", "skin": "Костюм «Мумия»", "img": "🧟"},
-    {"user": "Dima_Pro", "skin": "M416 «Шут»", "img": "🃏"}
-]
-
-def get_user(user_id: int, username: str = "Игрок", ref_by: int = 0):
-    cursor.execute("SELECT user_id, username, balance, ref_by, ref_count, ref_earned FROM users WHERE user_id = ?", (user_id,))
-    row = cursor.fetchone()
-    is_new = False
-    if not row:
-        is_new = True
-        cursor.execute(
-            "INSERT INTO users (user_id, username, balance, ref_by) VALUES (?, ?, 20.0, ?)",
-            (user_id, username, ref_by)
-        )
-        if ref_by and ref_by != user_id:
-            cursor.execute("UPDATE users SET balance = balance + 5, ref_count = ref_count + 1, ref_earned = ref_earned + 5 WHERE user_id = ?", (ref_by,))
-        conn.commit()
-        cursor.execute("SELECT user_id, username, balance, ref_by, ref_count, ref_earned FROM users WHERE user_id = ?", (user_id,))
-        row = cursor.fetchone()
-    return {
-        "user_id": row[0],
-        "username": row[1],
-        "balance": round(row[2], 2),
-        "ref_by": row[3],
-        "ref_count": row[4],
-        "ref_earned": round(row[5], 2)
-    }, is_new
-
-def get_inventory(user_id: int):
-    cursor.execute("SELECT id, skin_id, name, rarity, price_uc, img FROM inventory WHERE user_id = ? AND status = 'active' ORDER BY id DESC", (user_id,))
-    return [
-        {"id": r[0], "skin_id": r[1], "name": r[2], "rarity": r[3], "price_uc": r[4], "img": r[5]}
-        for r in cursor.fetchall()
-    ]
-
-# Команды Telegram-бота
-@dp.message(CommandStart())
+@dp.message(Command("start"))
 async def cmd_start(message: types.Message):
-    args = message.text.split()
-    ref_by = 0
-    if len(args) > 1 and args[1].startswith("ref_"):
-        try:
-            ref_by = int(args[1].replace("ref_", ""))
-        except ValueError:
-            ref_by = 0
+    parts = message.text.split()
+    ref_id = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
+    uid = message.from_user.id
+    if ref_id == uid:
+        ref_id = None
 
-    user, is_new = get_user(message.from_user.id, message.from_user.first_name or "Игрок", ref_by)
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT user_id FROM users WHERE user_id = ?", (uid,))
+    if not c.fetchone():
+        c.execute("INSERT INTO users (user_id, username, balance, referrer_id) VALUES (?, ?, 0, ?)",
+                  (uid, message.from_user.username or "", ref_id))
+        conn.commit()
+    conn.close()
+
     kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🔥 ОТКРЫТЬ FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL))]
+        [InlineKeyboardButton(text="Открыть FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL))],
+        [InlineKeyboardButton(text="Пополнить через СБП / Менеджер", url=f"https://t.me{MANAGER_USERNAME}")]
     ])
-    welcome = (
-        f"👋 Привет, <b>{message.from_user.first_name}</b>!\n\n"
-        f"🎁 Тебе начислен стартовый бонус <b>20 UC</b>.\n"
-        f"Открывай кейсы PUBG со старыми легендарными скинами, прокачивай дроп в апгрейде и выводи UC на аккаунт или карту!"
+    await message.answer(
+        "Добро пожаловать в **FOUNDER CASE**!\n\n"
+        "• Открывай кейсы PUBG Mobile и прокачивай скины\n"
+        "• Пополнение Stars (1 Star = 1.5 UC) или через СБП (1 ₽ = 1.5 UC)\n"
+        "• Мгновенный вывод UC и скинов по PUBG ID",
+        reply_markup=kb,
+        parse_mode="Markdown"
     )
-    await message.answer(welcome, parse_mode="HTML", reply_markup=kb)
 
-# Подтверждение оплаты Telegram Stars
 @dp.pre_checkout_query()
-async def on_pre_checkout(pre_checkout_query: PreCheckoutQuery):
-    await bot.answer_pre_checkout_query(pre_checkout_query.id, ok=True)
+async def process_pre_checkout(query: PreCheckoutQuery):
+    await query.answer(ok=True)
 
 @dp.message(F.successful_payment)
-async def on_successful_payment(message: types.Message):
-    payload = message.successful_payment.invoice_payload
-    stars_paid = message.successful_payment.total_amount
-    # Расчёт по курсу: 1 Star = 1.3 RUB, 1 UC = 1.4 RUB
-    rub_amount = stars_paid * STAR_RATE_RUB
-    uc_to_add = round(rub_amount / UC_RATE_RUB, 2)
+async def process_successful_payment(message: types.Message):
+    stars = message.successful_payment.total_amount
+    uc_amount = round(stars * 1.5, 2)
+    uid = message.from_user.id
 
-    user_id = message.from_user.id
-    get_user(user_id, message.from_user.first_name or "Игрок")
-    cursor.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (uc_to_add, user_id))
-    conn.commit()
-
-    await message.answer(
-        f"✅ <b>Оплата прошла успешно!</b>\n"
-        f"⭐ Оплачено: <b>{stars_paid} Stars</b> ({round(rub_amount, 2)} ₽)\n"
-        f"💎 Начислено: <b>+{uc_to_add} UC</b>",
-        parse_mode="HTML"
-    )
-
-# API для Mini App
-@app.get("/", response_class=HTMLResponse)
-async def index():
-    with open("index.html", "r", encoding="utf-8") as f:
-        html = f.read()
-    html = html.replace("__SKINS_JSON__", json.dumps(SKINS, ensure_ascii=False))
-    html = html.replace("__CASES_JSON__", json.dumps(CASES, ensure_ascii=False))
-    html = html.replace("__MANAGER__", MANAGER_USERNAME)
-    html = html.replace("__UC_RATE__", str(UC_RATE_RUB))
-    html = html.replace("__STAR_RATE__", str(STAR_RATE_RUB))
-    return HTMLResponse(content=html)
-
-@app.get("/api/state/{user_id}")
-async def api_state(user_id: int, username: str = "Игрок"):
-    global BOT_USERNAME
-    if not BOT_USERNAME:
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (uc_amount, uid))
+    c.execute("SELECT referrer_id FROM users WHERE user_id = ?", (uid,))
+    row = c.fetchone()
+    if row and row["referrer_id"]:
+        ref_bonus = round(uc_amount * 0.10, 2)
+        c.execute("UPDATE users SET balance = balance + ?, ref_earnings = ref_earnings + ? WHERE user_id = ?",
+                  (ref_bonus, ref_bonus, row["referrer_id"]))
         try:
-            me = await bot.get_me()
-            BOT_USERNAME = me.username
+            await bot.send_message(row["referrer_id"], f"Реферальный бонус: **+{ref_bonus} UC** за пополнение друга!", parse_mode="Markdown")
         except Exception:
-            BOT_USERNAME = "FounderCaseBot"
+            pass
+    conn.commit()
+    conn.close()
+    await message.answer(f"Оплата прошла успешно! Начислено **{uc_amount} UC**.", parse_mode="Markdown")
 
-    user, _ = get_user(user_id, username)
-    inv = get_inventory(user_id)
-    ref_link = f"https://t.me{BOT_USERNAME}?start=ref_{user_id}"
-    return {
-        "user": user,
+async def handle_index(request):
+    for path in ["index.html", "templates/index.html", "src/index.html"]:
+        if os.path.exists(path):
+            return web.FileResponse(path)
+    return web.Response(text="index.html not found", status=404)
+
+async def api_user(request):
+    data = await request.json()
+    uid = int(data.get("user_id", 0))
+    username = data.get("username", "")
+
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM users WHERE user_id = ?", (uid,))
+    user = c.fetchone()
+    if not user and uid > 0:
+        c.execute("INSERT INTO users (user_id, username, balance) VALUES (?, ?, 0)", (uid, username))
+        conn.commit()
+        c.execute("SELECT * FROM users WHERE user_id = ?", (uid,))
+        user = c.fetchone()
+
+    balance = round(user["balance"], 2) if user else 0
+    ref_earnings = round(user["ref_earnings"], 2) if user else 0
+
+    c.execute("SELECT COUNT(*) as cnt FROM users WHERE referrer_id = ?", (uid,))
+    ref_count = c.fetchone()["cnt"]
+
+    c.execute("SELECT id, item_name, item_price, item_image FROM inventory WHERE user_id = ? AND status = 'active' ORDER BY id DESC", (uid,))
+    inv = [{"id": r["id"], "name": r["item_name"], "price": r["item_price"], "image": r["item_image"]} for r in c.fetchall()]
+
+    c.execute("SELECT value FROM config WHERE key = 'cases'")
+    cases_row = c.fetchone()
+    cases = json.loads(cases_row["value"]) if cases_row else []
+    conn.close()
+
+    me = await bot.get_me()
+    ref_link = f"https://t.me{me.username}?start={uid}"
+
+    return web.json_response({
+        "balance": balance,
         "inventory": inv,
-        "online": random.randint(42, 89),
-        "drops": live_drops[:10],
-        "ref_link": ref_link
-    }
+        "cases": cases,
+        "is_admin": uid == ADMIN_ID,
+        "manager": MANAGER_USERNAME,
+        "ref_link": ref_link,
+        "ref_count": ref_count,
+        "ref_earnings": ref_earnings
+    })
 
-@app.post("/api/create_stars_invoice")
-async def api_create_stars_invoice(data: dict):
-    user_id = int(data.get("user_id", 1))
-    stars = int(data.get("stars", 100))
-    if stars < 1:
-        return JSONResponse({"ok": False, "error": "Минимум 1 звезда"})
+async def api_open_case(request):
+    data = await request.json()
+    uid = int(data.get("user_id", 0))
+    case_id = str(data.get("case_id", ""))
 
-    rub_amount = round(stars * STAR_RATE_RUB, 2)
-    uc_amount = round(rub_amount / UC_RATE_RUB, 2)
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT balance FROM users WHERE user_id = ?", (uid,))
+    user = c.fetchone()
+    if not user:
+        conn.close()
+        return web.json_response({"error": "Пользователь не найден"}, status=400)
 
-    try:
-        invoice_link = await bot.create_invoice_link(
-            title=f"Пополнение {uc_amount} UC",
-            description=f"Зачисление {uc_amount} UC на баланс FOUNDER CASE (1 UC = {cfg['uc_rate']} ₽, 1 ⭐ = {cfg['star_rate']} ₽)",
-            payload=f"stars_{user_id}_{stars}",
-            provider_token="",
-            currency="XTR",
-            prices=[LabeledPrice(label=f"{uc_amount} UC", amount=stars)]
-        )
-        return {"ok": True, "invoice_link": invoice_link, "uc_amount": uc_amount}
-    except Exception as e:
-        return JSONResponse({"ok": False, "error": str(e)})
+    c.execute("SELECT value FROM config WHERE key = 'cases'")
+    cases = json.loads(c.fetchone()["value"])
+    target_case = next((cs for cs in cases if str(cs.get("id")) == case_id), None)
+    if not target_case:
+        conn.close()
+        return web.json_response({"error": "Кейс не найден"}, status=404)
 
-@app.post("/api/open_case")
-async def api_open_case(data: dict):
-    cfg = get_config()
-    skins_map = {s["id"]: s for s in cfg["skins"]}
-    user_id = int(data.get("user_id", 1))
-    case_id = data.get("case_id")
-    case = next((c for c in cfg["cases"] if c["id"] == case_id), None)
-    if not case or not case.get("items"):
-        return JSONResponse({"ok": False, "error": "Кейс пуст или не найден"})
+    price = float(target_case.get("price", 0))
+    if user["balance"] < price:
+        conn.close()
+        return web.json_response({"error": "Недостаточно UC"}, status=400)
 
-    user = get_user(user_id)
-    if user["balance"] < case["price_uc"]:
-        return JSONResponse({"ok": False, "error": "Недостаточно UC на балансе"})
+    items = target_case.get("items", [])
+    weights = [float(i.get("chance", 1)) for i in items]
+    won = random.choices(items, weights=weights, k=1)[0]
 
-    cursor.execute("UPDATE users SET balance = balance - ? WHERE user_id = ?", (case["price_uc"], user_id))
-
-    population = []
-    weights = []
-    for item in case["items"]:
-        sk = skins_map.get(item["skin_id"])
-        if sk and float(item["weight"]) > 0:
-            population.append(sk)
-            weights.append(float(item["weight"]))
-
-    if not population:
-        return JSONResponse({"ok": False, "error": "В кейсе нет активных предметов"})
-
-    won_skin = random.choices(population, weights=weights, k=1)[0]
-    cursor.execute(
-        "INSERT INTO inventory (user_id, skin_id, name, rarity, price_uc, img) VALUES (?, ?, ?, ?, ?, ?)",
-        (user_id, won_skin["id"], won_skin["name"], won_skin["rarity"], won_skin["price_uc"], won_skin["img"])
-    )
+    new_balance = round(user["balance"] - price, 2)
+    c.execute("UPDATE users SET balance = ? WHERE user_id = ?", (new_balance, uid))
+    c.execute("INSERT INTO inventory (user_id, item_name, item_price, item_image) VALUES (?, ?, ?, ?)",
+              (uid, won["name"], won["price"], won["image"]))
+    item_db_id = c.lastrowid
     conn.commit()
+    conn.close()
 
-    live_drops.insert(0, {"user": user["username"], "skin": won_skin["name"], "img": won_skin["img"]})
-    updated_user = get_user(user_id)
-    return {"ok": True, "won_skin": won_skin, "balance": updated_user["balance"], "inventory": get_inventory(user_id)}
+    won_copy = dict(won)
+    won_copy["id"] = item_db_id
+    return web.json_response({"item": won_copy, "balance": new_balance})
 
-@app.post("/api/sell_item")
-async def api_sell_item(data: dict):
-    user_id = int(data.get("user_id", 1))
-    item_id = int(data.get("item_id"))
-    cursor.execute("SELECT price_uc FROM inventory WHERE id = ? AND user_id = ? AND status = 'active'", (item_id, user_id))
-    row = cursor.fetchone()
-    if not row:
-        return JSONResponse({"ok": False, "error": "Предмет не найден"})
+async def api_upgrade(request):
+    data = await request.json()
+    uid = int(data.get("user_id", 0))
+    inv_id = int(data.get("inv_id", 0))
+    target_name = str(data.get("target_name", ""))
+    target_price = float(data.get("target_price", 0))
+    target_image = str(data.get("target_image", ""))
 
-    cursor.execute("UPDATE inventory SET status = 'sold' WHERE id = ?", (item_id,))
-    cursor.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (row[0], user_id))
-    conn.commit()
-    return {"ok": True, "balance": get_user(user_id)["balance"], "inventory": get_inventory(user_id)}
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM inventory WHERE id = ? AND user_id = ? AND status = 'active'", (inv_id, uid))
+    item = c.fetchone()
+    if not item or target_price <= item["item_price"]:
+        conn.close()
+        return web.json_response({"error": "Неверные параметры апгрейда"}, status=400)
 
-@app.post("/api/upgrade")
-async def api_upgrade(data: dict):
-    cfg = get_config()
-    skins_map = {s["id"]: s for s in cfg["skins"]}
-    user_id = int(data.get("user_id", 1))
-    item_id = int(data.get("item_id"))
-    target_skin_id = data.get("target_skin_id")
-
-    cursor.execute("SELECT price_uc FROM inventory WHERE id = ? AND user_id = ? AND status = 'active'", (item_id, user_id))
-    row = cursor.fetchone()
-    target_skin = skins_map.get(target_skin_id)
-    if not row or not target_skin:
-        return JSONResponse({"ok": False, "error": "Ошибка выбора предметов"})
-
-    from_price = row[0]
-    to_price = target_skin["price_uc"]
-    if to_price <= from_price:
-        return JSONResponse({"ok": False, "error": "Целевой скин должен быть дороже"})
-
-    chance = min(65.0, max(2.0, round((from_price / to_price) * cfg["upg_mult"], 1)))
+    chance = min(75.0, max(5.0, round((item["item_price"] / target_price) * 85.0, 2)))
     win = random.uniform(0, 100) <= chance
 
-    cursor.execute("UPDATE inventory SET status = 'upgraded' WHERE id = ?", (item_id,))
+    c.execute("UPDATE inventory SET status = 'used' WHERE id = ?", (inv_id,))
+    new_item = None
     if win:
-        cursor.execute(
-            "INSERT INTO inventory (user_id, skin_id, name, rarity, price_uc, img) VALUES (?, ?, ?, ?, ?, ?)",
-            (user_id, target_skin["id"], target_skin["name"], target_skin["rarity"], target_skin["price_uc"], target_skin["img"])
-        )
+        c.execute("INSERT INTO inventory (user_id, item_name, item_price, item_image) VALUES (?, ?, ?, ?)",
+                  (uid, target_name, target_price, target_image))
+        new_item = {"id": c.lastrowid, "name": target_name, "price": target_price, "image": target_image}
+
     conn.commit()
-    return {"ok": True, "win": win, "chance": chance, "target_skin": target_skin, "inventory": get_inventory(user_id)}
+    conn.close()
+    return web.json_response({"win": win, "chance": chance, "item": new_item})
 
-@app.post("/api/withdraw")
-async def api_withdraw(data: dict):
-    cfg = get_config()
-    user_id = int(data.get("user_id", 1))
-    details = data.get("details", "").strip()
-    user = get_user(user_id)
-    if user["balance"] < 660:
-        return JSONResponse({"ok": False, "error": "Минимальный вывод — 660 UC"})
-    if not details:
-        return JSONResponse({"ok": False, "error": "Укажите PUBG ID или номер карты"})
+async def api_sell(request):
+    data = await request.json()
+    uid = int(data.get("user_id", 0))
+    inv_id = int(data.get("inv_id", 0))
 
-    amount = user["balance"]
-    rub_amount = round(amount * cfg["uc_rate"], 2)
-    cursor.execute("UPDATE users SET balance = 0 WHERE user_id = ?", (user_id,))
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM inventory WHERE id = ? AND user_id = ? AND status = 'active'", (inv_id, uid))
+    item = c.fetchone()
+    if not item:
+        conn.close()
+        return web.json_response({"error": "Предмет не найден"}, status=404)
+
+    c.execute("UPDATE inventory SET status = 'sold' WHERE id = ?", (inv_id,))
+    c.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (item["item_price"], uid))
+    c.execute("SELECT balance FROM users WHERE user_id = ?", (uid,))
+    new_bal = round(c.fetchone()["balance"], 2)
     conn.commit()
+    conn.close()
+    return web.json_response({"balance": new_bal})
 
+async def api_withdraw(request):
+    data = await request.json()
+    uid = int(data.get("user_id", 0))
+    inv_id = int(data.get("inv_id", 0))
+    pubg_id = str(data.get("pubg_id", "")).strip()
+
+    if not pubg_id:
+        return web.json_response({"error": "Укажите PUBG ID"}, status=400)
+
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM inventory WHERE id = ? AND user_id = ? AND status = 'active'", (inv_id, uid))
+    item = c.fetchone()
+    if not item:
+        conn.close()
+        return web.json_response({"error": "Предмет не найден"}, status=404)
+
+    c.execute("UPDATE inventory SET status = 'withdrawn' WHERE id = ?", (inv_id,))
+    conn.commit()
+    conn.close()
+
+    msg = (
+        f"Заявка на вывод **FOUNDER CASE**\n"
+        f"Игрок ID: `{uid}`\n"
+        f"Предмет: **{item['item_name']}** ({item['item_price']} UC)\n"
+        f"PUBG ID: `{pubg_id}`"
+    )
     try:
-        await bot.send_message(
-            ADMIN_ID,
-            f"💸 <b>ЗАЯВКА НА ВЫВОД</b>\nИгрок: {user['username']} ({user_id})\nСумма: <b>{amount} UC</b> ({rub_amount} ₽)\nРеквизиты: {details}",
-            parse_mode="HTML"
-        )
+        await bot.send_message(ADMIN_ID, msg, parse_mode="Markdown")
     except Exception:
         pass
-    return {"ok": True, "balance": 0}
+    return web.json_response({"status": "ok"})
 
-@app.post("/api/admin/save_config")
-async def api_admin_save_config(data: dict):
-    if int(data.get("admin_id", 0)) != ADMIN_ID:
-        return JSONResponse({"ok": False, "error": "Нет доступа"})
-    if "skins" in data:
-        set_setting("skins", data["skins"])
-    if "cases" in data:
-        set_setting("cases", data["cases"])
-    if "uc_rate" in data:
-        set_setting("uc_rate", float(data["uc_rate"]))
-    if "star_rate" in data:
-        set_setting("star_rate", float(data["star_rate"]))
-    if "upg_mult" in data:
-        set_setting("upg_mult", float(data["upg_mult"]))
-    return {"ok": True, "config": get_config()}
+async def api_create_invoice(request):
+    data = await request.json()
+    stars = int(data.get("stars", 10))
+    uc = round(stars * 1.5, 2)
+    link = await bot.create_invoice_link(
+        title=f"Пополнение {uc} UC",
+        description=f"Покупка {uc} UC в FOUNDER CASE",
+        payload=f"stars_{stars}",
+        currency="XTR",
+        prices=[LabeledPrice(label=f"{uc} UC", amount=stars)]
+    )
+    return web.json_response({"invoice_link": link})
 
-@app.post("/api/admin/user_balance")
-async def api_admin_user_balance(data: dict):
-    if int(data.get("admin_id", 0)) != ADMIN_ID:
-        return JSONResponse({"ok": False, "error": "Нет доступа"})
-    target_id = int(data.get("target_user_id", 0))
-    delta = float(data.get("amount", 0))
-    if not target_id:
-        return JSONResponse({"ok": False, "error": "Укажите ID игрока"})
-    get_user(target_id)
-    cursor.execute("UPDATE users SET balance = MAX(0, balance + ?) WHERE user_id = ?", (delta, target_id))
+async def api_admin_save_cases(request):
+    data = await request.json()
+    if int(data.get("user_id", 0)) != ADMIN_ID:
+        return web.json_response({"error": "Access denied"}, status=403)
+    cases = data.get("cases", [])
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("REPLACE INTO config (key, value) VALUES ('cases', ?)", (json.dumps(cases, ensure_ascii=False),))
     conn.commit()
-    return {"ok": True, "user": get_user(target_id)}
+    conn.close()
+    return web.json_response({"status": "ok"})
 
-@app.on_event("startup")
-async def on_startup():
-    global BOT_USERNAME
+async def api_admin_balance(request):
+    data = await request.json()
+    if int(data.get("admin_id", 0)) != ADMIN_ID:
+        return web.json_response({"error": "Access denied"}, status=403)
+    target_uid = int(data.get("target_user_id", 0))
+    amount_uc = float(data.get("amount_uc", 0))
+
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT user_id FROM users WHERE user_id = ?", (target_uid,))
+    if not c.fetchone():
+        c.execute("INSERT INTO users (user_id, username, balance) VALUES (?, '', ?)", (target_uid, amount_uc))
+    else:
+        c.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (amount_uc, target_uid))
+    conn.commit()
+    conn.close()
+
     try:
-        me = await bot.get_me()
-        BOT_USERNAME = me.username
+        await bot.send_message(target_uid, f"Ваш баланс пополнен на **{amount_uc} UC**!", parse_mode="Markdown")
     except Exception:
         pass
-    asyncio.create_task(dp.start_polling(bot))
+    return web.json_response({"status": "ok"})
+
+async def api_admin_upload(request):
+    reader = await request.multipart()
+    field = await reader.next()
+    if not field:
+        return web.json_response({"error": "Файл не передан"}, status=400)
+    ext = os.path.splitext(field.filename or "img.png")[1] or ".png"
+    filename = f"{uuid.uuid4().hex}{ext}"
+    filepath = os.path.join(UPLOAD_DIR, filename)
+    with open(filepath, "wb") as f:
+        while True:
+            chunk = await field.read_chunk()
+            if not chunk:
+                break
+            f.write(chunk)
+    base = WEBAPP_URL.rstrip("/")
+    return web.json_response({"url": f"{base}/uploads/{filename}"})
+
+async def on_startup(app):
+    init_db()
+    if WEBAPP_URL:
+        await bot.set_webhook(f"{WEBAPP_URL.rstrip('/')}/webhook")
+
+async def handle_webhook(request):
+    update = types.Update(**await request.json())
+    await dp.feed_update(bot, update)
+    return web.Response(text="ok")
+
+def create_app():
+    app = web.Application()
+    app.router.add_get("/", handle_index)
+    app.router.add_static("/uploads", UPLOAD_DIR)
+    app.router.add_post("/webhook", handle_webhook)
+    app.router.add_post("/api/user", api_user)
+    app.router.add_post("/api/open", api_open_case)
+    app.router.add_post("/api/upgrade", api_upgrade)
+    app.router.add_post("/api/sell", api_sell)
+    app.router.add_post("/api/withdraw", api_withdraw)
+    app.router.add_post("/api/invoice", api_create_invoice)
+    app.router.add_post("/api/admin/cases", api_admin_save_cases)
+    app.router.add_post("/api/admin/balance", api_admin_balance)
+    app.router.add_post("/api/admin/upload", api_admin_upload)
+    app.on_startup.append(on_startup)
+    return app
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", 8080))
+    web.run_app(create_app(), host="0.0.0.0", port=port)
