@@ -210,11 +210,11 @@
     <div class="modal" id="case-modal">
         <div class="modal-sheet" style="text-align:center;">
             <h3 id="modal-case-title" style="font-size:18px; font-weight:900; margin-bottom:8px;">КЕЙС</h3>
-            <div id="modal-case-contents" style="font-size:12px; color:var(--muted); margin-bottom:16px;"></div>
-            <div id="case-result-area" style="padding:20px; background:var(--card); border-radius:16px; margin-bottom:16px;">
+            <div id="modal-case-contents" style="font-size:12px; color:var(--muted); margin-bottom:16px; line-height:1.4;"></div>
+            <div style="padding:20px; background:var(--card); border-radius:16px; margin-bottom:16px;">
                 <div id="case-anim-icon" style="font-size:64px;">📦</div>
                 <div id="case-anim-name" style="font-weight:800; margin-top:8px;">Готов к открытию</div>
-                <div id="case-anim-price" style="color:var(--accent); font-size:13px; font-weight:700;"></div>
+                <div id="case-anim-price" style="color:var(--accent); font-size:13px; font-weight:700; margin-top:4px;"></div>
             </div>
             <button type="button" class="btn-gold" id="modal-open-btn" onclick="spinCase()">ОТКРЫТЬ КЕЙС</button>
             <button type="button" class="btn-dark" onclick="closeModal('case-modal')">Закрыть</button>
@@ -225,7 +225,7 @@
         <div class="modal-sheet">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <h3 style="font-size:18px; font-weight:900;">💳 Пополнение баланса</h3>
-                <span onclick="closeModal('deposit-modal')" style="cursor:pointer; font-size:20px; color:var(--muted);">✕</span>
+                <span onclick="closeModal('deposit-modal')" style="cursor:pointer; font-size:22px; color:var(--muted);">✕</span>
             </div>
             <div style="background:rgba(245,197,24,0.1); border:1px solid var(--accent); border-radius:10px; padding:10px; font-size:12px; margin-bottom:12px;">
                 ⭐ Курс: <b>1 Star = __STAR_RATE__ ₽</b> | <b>1 UC = __UC_RATE__ ₽</b><br>
@@ -259,7 +259,7 @@
     const STAR_RATE = parseFloat("__STAR_RATE__") || 1.3;
 
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: 1840933144, first_name: "Игрок" };
-    let state = { user: { balance: 20, ref_count: 0, ref_earned: 0 }, inventory: [], ref_link: "" };
+    let state = { user: { balance: 20, ref_count: 0, ref_earned: 0 }, inventory: new Array(), ref_link: "" };
     let activeCase = null;
     let selectedStars = 200;
 
@@ -329,7 +329,7 @@
 
             let ticks = 0;
             const interval = setInterval(() => {
-                const rnd = SKINS[Math.floor(Math.random() * SKINS.length)];
+                const rnd = SKINS.at(Math.floor(Math.random() * SKINS.length));
                 document.getElementById('case-anim-icon').innerText = rnd.img;
                 document.getElementById('case-anim-name').innerText = rnd.name;
                 ticks++;
@@ -353,7 +353,7 @@
     }
 
     function renderStarsPacks() {
-        const packs = new Array(50, 100, 200, 500, 1000, 2500);
+        const packs = new Array(25, 50, 100, 200, 500, 1000);
         document.getElementById('stars-packs').innerHTML = packs.map(st => {
             const uc = Math.round((st * STAR_RATE / UC_RATE) * 10) / 10;
             return `
@@ -404,8 +404,9 @@
                 tg.openInvoice(data.invoice_link, function(status) {
                     if (status === 'paid') {
                         closeModal('deposit-modal');
-                        notify(`✅ Оплата ${selectedStars} ⭐ прошла! Начислено +${data.uc_amount} UC`);
-                        loadState();
+                        notify(`✅ Оплата ${selectedStars} ⭐ прошла! Зачисляем +${data.uc_amount} UC...`);
+                        setTimeout(() => loadState(), 1000);
+                        setTimeout(() => loadState(), 2500);
                     }
                 });
             } else {
@@ -447,13 +448,13 @@
         } else {
             fromSel.innerHTML = state.inventory.map(i => `<option value="${i.id}" data-price="${i.price_uc}">${i.img} ${i.name} (${i.price_uc} UC)</option>`).join('');
         }
-        toSel.innerHTML = SKINS.filter(s => s.price_uc >= 120).map(s => `<option value="${s.id}" data-price="${s.price_uc}">${s.img} ${s.name} (${s.price_uc} UC)</option>`).join('');
+        toSel.innerHTML = SKINS.filter(s => s.price_uc >= 95).map(s => `<option value="${s.id}" data-price="${s.price_uc}">${s.img} ${s.name} (${s.price_uc} UC)</option>`).join('');
         calcUpgradeChance();
     }
 
     function calcUpgradeChance() {
-        const fromOpt = document.getElementById('upg-from').selectedOptions[0];
-        const toOpt = document.getElementById('upg-to').selectedOptions[0];
+        const fromOpt = document.getElementById('upg-from').selectedOptions.item(0);
+        const toOpt = document.getElementById('upg-to').selectedOptions.item(0);
         if (!fromOpt || !fromOpt.value || !toOpt) {
             document.getElementById('upg-chance').innerText = "0%";
             return;
@@ -464,7 +465,7 @@
             document.getElementById('upg-chance').innerText = "Выберите скин дороже";
             return;
         }
-        const chance = Math.min(80, Math.max(5, ((p1 / p2) * 85).toFixed(1)));
+        const chance = Math.min(65, Math.max(2, ((p1 / p2) * 55).toFixed(1)));
         document.getElementById('upg-chance').innerText = chance + "%";
     }
 
@@ -551,7 +552,7 @@
             state = data;
             document.getElementById('online-count').innerText = data.online;
             if (data.drops && data.drops.length) {
-                document.getElementById('live-bar').innerText = `🔥 Последний дроп: ${data.drops[0].user} выбил ${data.drops[0].img} ${data.drops[0].skin}`;
+                document.getElementById('live-bar').innerText = `🔥 Последний дроп: ${data.drops.at(0).user} выбил ${data.drops.at(0).img} ${data.drops.at(0).skin}`;
             }
             updateUI();
         } catch (e) {
