@@ -129,6 +129,60 @@
             width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #323849;
             background: #0e1015; color: #fff; font-size: 14px; margin-bottom: 10px;
         }
+
+        .roulette-wrap {
+            position: relative; width: 100%; height: 126px; background: #0e1015;
+            border: 2px solid #2c3140; border-radius: 16px; overflow: hidden; margin-bottom: 16px;
+        }
+        .roulette-pointer {
+            position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
+            background: var(--accent); transform: translateX(-50%); z-index: 10;
+            box-shadow: 0 0 12px var(--accent);
+        }
+        .roulette-pointer::before {
+            content: '▼'; position: absolute; top: -2px; left: 50%;
+            transform: translateX(-50%); color: var(--accent); font-size: 14px;
+        }
+        .roulette-track {
+            display: flex; align-items: center; height: 100%; gap: 8px;
+            padding-left: 50%; will-change: transform;
+        }
+        .roulette-item {
+            min-width: 96px; height: 104px; background: var(--card);
+            border-radius: 12px; border-bottom: 3px solid var(--common);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 6px; flex-shrink: 0;
+        }
+        .roulette-item-img { font-size: 34px; margin-bottom: 4px; }
+        .roulette-item-name {
+            font-size: 10px; font-weight: 700; text-align: center;
+            line-height: 1.2; max-height: 24px; overflow: hidden;
+        }
+
+        .upg-wheel-box {
+            position: relative; width: 170px; height: 170px; margin: 16px auto;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .upg-wheel {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: conic-gradient(var(--accent) 0deg, #222631 0deg);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 20px rgba(245, 197, 24, 0.15);
+        }
+        .upg-wheel-inner {
+            width: 126px; height: 126px; border-radius: 50%; background: var(--card);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .upg-spinner {
+            position: absolute; inset: -6px; border-radius: 50%;
+            transition: transform 3.2s cubic-bezier(0.12, 0.85, 0.22, 1);
+        }
+        .upg-needle {
+            position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 8px solid transparent;
+            border-right: 8px solid transparent; border-top: 14px solid #fff;
+            filter: drop-shadow(0 0 6px #fff);
+        }
     </style>
 </head>
 <body>
@@ -158,14 +212,21 @@
                 <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">2. Желаемый ОЛД-скин:</p>
                 <select id="upg-to" class="dark-input" onchange="calcUpgradeChance()"></select>
 
-                <div style="text-align:center; margin: 14px 0;">
-                    <div style="font-size:12px; color:var(--muted);">Шанс успешного апгрейда</div>
-                    <div id="upg-chance" style="font-size:28px; font-weight:900; color:var(--accent);">0%</div>
+                <div class="upg-wheel-box">
+                    <div class="upg-wheel" id="upg-wheel-ring">
+                        <div class="upg-wheel-inner">
+                            <div style="font-size:11px; color:var(--muted);">ШАНС</div>
+                            <div id="upg-chance" style="font-size:26px; font-weight:900; color:var(--accent);">0%</div>
+                        </div>
+                    </div>
+                    <div class="upg-spinner" id="upg-spinner">
+                        <div class="upg-needle"></div>
+                    </div>
                 </div>
-                <button type="button" class="btn-gold" onclick="doUpgrade()">⚡ ПРОКАЧАТЬ СКИН</button>
+
+                <button type="button" class="btn-gold" id="upg-btn" onclick="doUpgrade()">⚡ ПРОКАЧАТЬ СКИН</button>
             </div>
         </div>
-
         <div id="tab-friends" class="tab-content">
             <div class="panel" style="text-align:center;">
                 <div style="font-size:42px; margin-bottom:8px;">🎁</div>
@@ -210,14 +271,20 @@
     <div class="modal" id="case-modal">
         <div class="modal-sheet" style="text-align:center;">
             <h3 id="modal-case-title" style="font-size:18px; font-weight:900; margin-bottom:8px;">КЕЙС</h3>
-            <div id="modal-case-contents" style="font-size:12px; color:var(--muted); margin-bottom:16px; line-height:1.4;"></div>
-            <div style="padding:20px; background:var(--card); border-radius:16px; margin-bottom:16px;">
-                <div id="case-anim-icon" style="font-size:64px;">📦</div>
-                <div id="case-anim-name" style="font-weight:800; margin-top:8px;">Готов к открытию</div>
-                <div id="case-anim-price" style="color:var(--accent); font-size:13px; font-weight:700; margin-top:4px;"></div>
+            <div id="modal-case-contents" style="font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.4;"></div>
+
+            <div class="roulette-wrap">
+                <div class="roulette-pointer"></div>
+                <div class="roulette-track" id="roulette-track"></div>
             </div>
+
+            <div id="case-result-banner" style="min-height:42px; margin-bottom:12px;">
+                <div id="case-anim-name" style="font-weight:800; font-size:15px;">Нажмите кнопку ниже для прокрута</div>
+                <div id="case-anim-price" style="color:var(--accent); font-size:13px; font-weight:700; margin-top:2px;"></div>
+            </div>
+
             <button type="button" class="btn-gold" id="modal-open-btn" onclick="spinCase()">ОТКРЫТЬ КЕЙС</button>
-            <button type="button" class="btn-dark" onclick="closeModal('case-modal')">Закрыть</button>
+            <button type="button" class="btn-dark" id="modal-close-btn" onclick="closeModal('case-modal')">Закрыть</button>
         </div>
     </div>
 
@@ -262,12 +329,24 @@
     let state = { user: { balance: 20, ref_count: 0, ref_earned: 0 }, inventory: new Array(), ref_link: "" };
     let activeCase = null;
     let selectedStars = 200;
+    let wheelAngle = 0;
 
     function notify(msg) {
         if (tg && tg.showAlert) { tg.showAlert(msg); } else { alert(msg); }
     }
 
+    function haptic(type = 'light') {
+        if (tg && tg.HapticFeedback) {
+            if (type === 'success' || type === 'error') {
+                tg.HapticFeedback.notificationOccurred(type);
+            } else {
+                tg.HapticFeedback.impactOccurred(type);
+            }
+        }
+    }
+
     function switchTab(tab, el) {
+        haptic('light');
         document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
         document.getElementById('tab-' + tab).classList.add('active');
@@ -291,27 +370,51 @@
         `).join('');
     }
 
+    function buildRouletteTrack(caseObj, winSkin = null) {
+        const track = document.getElementById('roulette-track');
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(0px)';
+
+        const pool = caseObj.items.map(i => SKINS.find(x => x.id === i.skin_id)).filter(Boolean);
+        const cards = new Array();
+        for (let i = 0; i < 45; i++) {
+            const s = (i === 38 && winSkin) ? winSkin : pool.at(Math.floor(Math.random() * pool.length));
+            cards.push(`
+                <div class="roulette-item rarity-${s.rarity}">
+                    <div class="roulette-item-img">${s.img}</div>
+                    <div class="roulette-item-name">${s.name}</div>
+                </div>
+            `);
+        }
+        track.innerHTML = cards.join('');
+    }
+
     function openCaseModal(caseId) {
         activeCase = CASES.find(c => c.id === caseId);
         if (!activeCase) return;
+        haptic('light');
         document.getElementById('modal-case-title').innerText = activeCase.name;
         const dropNames = activeCase.items.map(i => {
             const s = SKINS.find(x => x.id === i.skin_id);
             return s ? `${s.img} ${s.name} (${i.weight}%)` : '';
         }).join(' • ');
         document.getElementById('modal-case-contents').innerText = "Внутри: " + dropNames;
-        document.getElementById('case-anim-icon').innerText = activeCase.img;
-        document.getElementById('case-anim-name').innerText = "Нажмите кнопку ниже";
+        document.getElementById('case-anim-name').innerText = "Нажмите кнопку ниже для прокрута";
         document.getElementById('case-anim-price').innerText = "";
         document.getElementById('modal-open-btn').innerText = `ОТКРЫТЬ ЗА ${activeCase.price_uc} UC`;
+        buildRouletteTrack(activeCase);
         document.getElementById('case-modal').classList.add('open');
     }
 
     async function spinCase() {
         if (!activeCase) return;
         const btn = document.getElementById('modal-open-btn');
+        const closeBtn = document.getElementById('modal-close-btn');
         btn.disabled = true;
-        btn.innerText = "ОТКРЫВАЕМ...";
+        closeBtn.disabled = true;
+        btn.innerText = "КРУТИМ РУЛЕТКУ...";
+        document.getElementById('case-anim-name').innerText = "Удачи...";
+        document.getElementById('case-anim-price').innerText = "";
 
         try {
             const res = await fetch('/api/open_case', {
@@ -323,30 +426,45 @@
             if (!data.ok) {
                 notify(data.error || "Ошибка открытия");
                 btn.disabled = false;
+                closeBtn.disabled = false;
                 btn.innerText = `ОТКРЫТЬ ЗА ${activeCase.price_uc} UC`;
                 return;
             }
 
-            let ticks = 0;
-            const interval = setInterval(() => {
-                const rnd = SKINS.at(Math.floor(Math.random() * SKINS.length));
-                document.getElementById('case-anim-icon').innerText = rnd.img;
-                document.getElementById('case-anim-name').innerText = rnd.name;
-                ticks++;
-                if (ticks > 12) {
-                    clearInterval(interval);
-                    document.getElementById('case-anim-icon').innerText = data.won_skin.img;
-                    document.getElementById('case-anim-name').innerText = "ВЫПАЛО: " + data.won_skin.name;
-                    document.getElementById('case-anim-price').innerText = `Цена: ${data.won_skin.price_uc} UC`;
-                    state.user.balance = data.balance;
-                    state.inventory = data.inventory;
-                    updateUI();
-                    btn.disabled = false;
-                    btn.innerText = `ЕЩЁ РАЗ ЗА ${activeCase.price_uc} UC`;
-                }
-            }, 80);
+            buildRouletteTrack(activeCase, data.won_skin);
+            const track = document.getElementById('roulette-track');
+            const itemWidth = 104;
+            const randomOffset = Math.floor(Math.random() * 50) - 25;
+            const targetX = -(38 * itemWidth + 48 + randomOffset);
+
+            let tickCount = 0;
+            const tickTimer = setInterval(() => {
+                haptic('light');
+                tickCount++;
+                if (tickCount > 18) clearInterval(tickTimer);
+            }, 180);
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    track.style.transition = 'transform 4.2s cubic-bezier(0.1, 0.88, 0.18, 1)';
+                    track.style.transform = `translateX(${targetX}px)`;
+                });
+            });
+
+            setTimeout(() => {
+                haptic('success');
+                document.getElementById('case-anim-name').innerText = `🎉 ВЫПАЛО: ${data.won_skin.img} ${data.won_skin.name}`;
+                document.getElementById('case-anim-price').innerText = `Стоимость: ${data.won_skin.price_uc} UC`;
+                state.user.balance = data.balance;
+                state.inventory = data.inventory;
+                updateUI();
+                btn.disabled = false;
+                closeBtn.disabled = false;
+                btn.innerText = `КРУТИТЬ ЕЩЁ (${activeCase.price_uc} UC)`;
+            }, 4350);
         } catch (e) {
             btn.disabled = false;
+            closeBtn.disabled = false;
             btn.innerText = `ОТКРЫТЬ ЗА ${activeCase.price_uc} UC`;
             notify("Ошибка соединения с сервером");
         }
@@ -356,16 +474,12 @@
         const packs = new Array(25, 50, 100, 200, 500, 1000);
         document.getElementById('stars-packs').innerHTML = packs.map(st => {
             const uc = Math.round((st * STAR_RATE / UC_RATE) * 10) / 10;
-            return `
-                <div class="star-pack ${st === selectedStars ? 'selected' : ''}" onclick="selectStarPack(${st})">
-                    <div class="star-pack-stars">${st} ⭐</div>
-                    <div class="star-pack-uc">≈ ${uc} UC</div>
-                </div>
-            `;
+            return `<div class="star-pack ${st === selectedStars ? 'selected' : ''}" onclick="selectStarPack(${st})"><div class="star-pack-stars">${st} ⭐</div><div class="star-pack-uc">≈ ${uc} UC</div></div>`;
         }).join('');
     }
 
     function selectStarPack(st) {
+        haptic('light');
         selectedStars = st;
         document.getElementById('custom-stars').value = "";
         document.getElementById('pay-stars-btn').innerText = `⭐ ОПЛАТИТЬ ${st} STARS`;
@@ -404,6 +518,7 @@
                 tg.openInvoice(data.invoice_link, function(status) {
                     if (status === 'paid') {
                         closeModal('deposit-modal');
+                        haptic('success');
                         notify(`✅ Оплата ${selectedStars} ⭐ прошла! Зачисляем +${data.uc_amount} UC...`);
                         setTimeout(() => loadState(), 1000);
                         setTimeout(() => loadState(), 2500);
@@ -427,6 +542,7 @@
     }
 
     async function sellItem(itemId) {
+        haptic('medium');
         const res = await fetch('/api/sell_item', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -455,18 +571,24 @@
     function calcUpgradeChance() {
         const fromOpt = document.getElementById('upg-from').selectedOptions.item(0);
         const toOpt = document.getElementById('upg-to').selectedOptions.item(0);
+        const ring = document.getElementById('upg-wheel-ring');
+
         if (!fromOpt || !fromOpt.value || !toOpt) {
             document.getElementById('upg-chance').innerText = "0%";
+            ring.style.background = `conic-gradient(var(--accent) 0deg, #222631 0deg)`;
             return;
         }
         const p1 = parseFloat(fromOpt.dataset.price);
         const p2 = parseFloat(toOpt.dataset.price);
         if (p2 <= p1) {
-            document.getElementById('upg-chance').innerText = "Выберите скин дороже";
+            document.getElementById('upg-chance').innerText = "Дороже!";
+            ring.style.background = `conic-gradient(var(--accent) 0deg, #222631 0deg)`;
             return;
         }
-        const chance = Math.min(65, Math.max(2, ((p1 / p2) * 55).toFixed(1)));
+        const chance = Math.min(65, Math.max(2, parseFloat(((p1 / p2) * 55).toFixed(1))));
         document.getElementById('upg-chance').innerText = chance + "%";
+        const deg = (chance / 100) * 360;
+        ring.style.background = `conic-gradient(var(--accent) ${deg}deg, #222631 ${deg}deg)`;
     }
 
     async function doUpgrade() {
@@ -474,21 +596,50 @@
         const targetSkinId = document.getElementById('upg-to').value;
         if (!itemId) return notify("Сначала выбейте скин из кейса!");
 
-        const res = await fetch('/api/upgrade', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: tgUser.id, item_id: itemId, target_skin_id: targetSkinId })
-        });
-        const data = await res.json();
-        if (!data.ok) return notify(data.error);
+        const btn = document.getElementById('upg-btn');
+        const spinner = document.getElementById('upg-spinner');
+        btn.disabled = true;
+        btn.innerText = "КРУТИМ КОЛЕСО...";
 
-        state.inventory = data.inventory;
-        updateUI();
-        renderUpgradeSelectors();
-        if (data.win) {
-            notify(`🎉 УСПЕХ! Вы получили ${data.target_skin.name}!`);
-        } else {
-            notify(`💥 Не повезло (шанс был ${data.chance}%). Попробуйте ещё раз!`);
+        try {
+            const res = await fetch('/api/upgrade', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: tgUser.id, item_id: itemId, target_skin_id: targetSkinId })
+            });
+            const data = await res.json();
+            if (!data.ok) {
+                btn.disabled = false;
+                btn.innerText = "⚡ ПРОКАЧАТЬ СКИН";
+                return notify(data.error);
+            }
+
+            const winDeg = (data.chance / 100) * 360;
+            const stopDeg = data.win
+                ? Math.floor(Math.random() * Math.max(4, winDeg - 6)) + 3
+                : Math.floor(winDeg + 6 + Math.random() * (350 - winDeg));
+
+            wheelAngle += 1440 + (stopDeg - (wheelAngle % 360));
+            spinner.style.transform = `rotate(${wheelAngle}deg)`;
+
+            setTimeout(() => {
+                state.inventory = data.inventory;
+                updateUI();
+                renderUpgradeSelectors();
+                btn.disabled = false;
+                btn.innerText = "⚡ ПРОКАЧАТЬ СКИН";
+                if (data.win) {
+                    haptic('success');
+                    notify(`🎉 УСПЕХ! Вы выбили ${data.target_skin.name}!`);
+                } else {
+                    haptic('error');
+                    notify(`💥 Стрелка мимо (шанс был ${data.chance}%). Попробуйте ещё!`);
+                }
+            }, 3300);
+        } catch (e) {
+            btn.disabled = false;
+            btn.innerText = "⚡ ПРОКАЧАТЬ СКИН";
+            notify("Ошибка соединения");
         }
     }
 
@@ -502,6 +653,7 @@
     function copyRefLink() {
         if (!state.ref_link) return;
         navigator.clipboard.writeText(state.ref_link);
+        haptic('success');
         notify("✅ Реферальная ссылка скопирована!");
     }
 
@@ -521,6 +673,7 @@
         state.user.balance = 0;
         updateUI();
         closeModal('withdraw-modal');
+        haptic('success');
         notify("✅ Заявка на вывод отправлена администратору!");
     }
 
@@ -535,13 +688,7 @@
         if (!state.inventory.length) {
             invEl.innerHTML = `<div style="grid-column:span 2; text-align:center; color:var(--muted); padding:20px;">Инвентарь пока пуст. Откройте первый кейс!</div>`;
         } else {
-            invEl.innerHTML = state.inventory.map(item => `
-                <div class="skin-card rarity-${item.rarity}">
-                    <div style="font-size:36px; margin-bottom:6px;">${item.img}</div>
-                    <div style="font-size:12px; font-weight:700; min-height:30px;">${item.name}</div>
-                    <button type="button" class="sell-btn" onclick="sellItem(${item.id})">Продать за ${item.price_uc} UC</button>
-                </div>
-            `).join('');
+            invEl.innerHTML = state.inventory.map(item => `<div class="skin-card rarity-${item.rarity}"><div style="font-size:36px; margin-bottom:6px;">${item.img}</div><div style="font-size:12px; font-weight:700; min-height:30px;">${item.name}</div><button type="button" class="sell-btn" onclick="sellItem(${item.id})">Продать за ${item.price_uc} UC</button></div>`).join('');
         }
     }
 
