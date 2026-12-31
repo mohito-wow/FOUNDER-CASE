@@ -130,7 +130,7 @@ async def cmd_start(message: types.Message):
         conn.commit()
     conn.close()
 
-        tme = "https://" + "t.me/"
+    tme = "https://" + "t.me/"
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🎰 Открыть FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL))],
         [InlineKeyboardButton(text="💎 Магазин UC (@uc_mohito_bot)", url=tme + "uc_mohito_bot")],
