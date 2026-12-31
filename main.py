@@ -130,11 +130,14 @@ async def cmd_start(message: types.Message):
         conn.commit()
     conn.close()
 
+        tme = "https://" + "t.me/"
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🎰 Открыть FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL))],
-        [InlineKeyboardButton(text="💎 Магазин UC (@uc_mohito_bot)", url="https://t.me")],
-        [InlineKeyboardButton(text="🎮 Аренда аккаунтов (@founder_rent)", url="https://t.me")],
-        [InlineKeyboardButton(text="💳 Пополнить через СБП / Менеджер", url=f"https://t.me{MANAGER_USERNAME}")]
+        [InlineKeyboardButton(text="💎 Магазин UC (@uc_mohito_bot)", url=tme + "uc_mohito_bot")],
+        [InlineKeyboardButton(text="🎮 Аренда аккаунтов (@founder_rent)", url=tme + "founder_rent")],
+        [InlineKeyboardButton(text="💳 Пополнить через СБП / Менеджер", url=tme + MANAGER_USERNAME)]
+    ])
+
     ])
     await message.answer(
         "Добро пожаловать в **FOUNDER CASE**!\n\n"
