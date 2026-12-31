@@ -136,7 +136,8 @@ async def cmd_start(message: types.Message):
         [InlineKeyboardButton(text="💎 Магазин UC (@uc_mohito_bot)", url=tme + "uc_mohito_bot")],
         [InlineKeyboardButton(text="🎮 Аренда аккаунтов (@founder_rent)", url=tme + "founder_rent")],
         [InlineKeyboardButton(text="💳 Пополнить через СБП / Менеджер", url=tme + MANAGER_USERNAME)]
-    ])
+
+        
 
     ])
     await message.answer(
