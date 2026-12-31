@@ -3,8 +3,7 @@ import json
 import random
 import sqlite3
 import asyncio
-from datetime import datetime
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import CommandStart
@@ -15,7 +14,6 @@ ADMIN_ID = int(os.getenv("ADMIN_ID", "1840933144"))
 MANAGER_USERNAME = os.getenv("MANAGER_USERNAME", "PayBot_support").replace("@", "")
 WEBAPP_URL = os.getenv("RENDER_EXTERNAL_URL", "https://onrender.com")
 
-# Курсы валют
 UC_RATE_RUB = 1.4      # 1 UC = 1.4 рубля
 STAR_RATE_RUB = 1.3    # 1 Star = 1.3 рубля
 
@@ -25,7 +23,6 @@ app = FastAPI()
 
 BOT_USERNAME = ""
 
-# База данных SQLite
 conn = sqlite3.connect("founder_case.db", check_same_thread=False)
 cursor = conn.cursor()
 
@@ -54,13 +51,12 @@ CREATE TABLE IF NOT EXISTS inventory (
 """)
 conn.commit()
 
-# База скинов (дорогие и олд вещи PUBG Mobile)
 SKINS = [
-    {"id": "p250_sand", "name": "P92 «Песчаная буря»", "rarity": "common", "price_uc": 15, "img": "🔫"},
-    {"id": "ump_carbon", "name": "UMP45 «Карбон»", "rarity": "common", "price_uc": 35, "img": "🔫"},
-    {"id": "kar98_gold", "name": "Kar98K «Золотой дракон»", "rarity": "rare", "price_uc": 120, "img": "🎯"},
-    {"id": "akm_hell", "name": "AKM «Адское пламя» (Old)", "rarity": "epic", "price_uc": 450, "img": "🔥"},
-    {"id": "m416_tech", "name": "M416 «Техноядро»", "rarity": "epic", "price_uc": 680, "img": "⚡"},
+    {"id": "p250_sand", "name": "P92 «Песчаная буря»", "rarity": "common", "price_uc": 12, "img": "🔫"},
+    {"id": "ump_carbon", "name": "UMP45 «Карбон»", "rarity": "common", "price_uc": 28, "img": "🔫"},
+    {"id": "kar98_gold", "name": "Kar98K «Золотой дракон»", "rarity": "rare", "price_uc": 95, "img": "🎯"},
+    {"id": "akm_hell", "name": "AKM «Адское пламя» (Old)", "rarity": "epic", "price_uc": 380, "img": "🔥"},
+    {"id": "m416_tech", "name": "M416 «Техноядро»", "rarity": "epic", "price_uc": 620, "img": "⚡"},
     {"id": "set_mummy", "name": "Костюм «Мумия» (Олд Сет)", "rarity": "mythic", "price_uc": 1850, "img": "🧟"},
     {"id": "m416_glacier", "name": "M416 «Ледник» (Фулл)", "rarity": "mythic", "price_uc": 2400, "img": "❄️"},
     {"id": "m416_fool", "name": "M416 «Шут» (Old 4 Season)", "rarity": "legendary", "price_uc": 3600, "img": "🃏"},
@@ -71,7 +67,6 @@ SKINS = [
 
 SKINS_MAP = {s["id"]: s for s in SKINS}
 
-# Кейсы на разные шансы
 CASES = [
     {
         "id": "starter",
@@ -80,23 +75,24 @@ CASES = [
         "badge": "ХИТ",
         "img": "📦",
         "items": [
-            {"skin_id": "p250_sand", "weight": 65},
-            {"skin_id": "ump_carbon", "weight": 25},
-            {"skin_id": "kar98_gold", "weight": 8},
-            {"skin_id": "akm_hell", "weight": 2}
+            {"skin_id": "p250_sand", "weight": 82.0},
+            {"skin_id": "ump_carbon", "weight": 15.0},
+            {"skin_id": "kar98_gold", "weight": 2.7},
+            {"skin_id": "akm_hell", "weight": 0.3}
         ]
     },
     {
         "id": "glacier_hunt",
         "name": "ОХОТА ЗА ЛЕДНИКОМ",
         "price_uc": 149,
-        "badge": "ТОП ШАНС",
+        "badge": "ТОП",
         "img": "❄️",
         "items": [
-            {"skin_id": "ump_carbon", "weight": 45},
-            {"skin_id": "kar98_gold", "weight": 35},
-            {"skin_id": "m416_tech", "weight": 14},
-            {"skin_id": "m416_glacier", "weight": 6}
+            {"skin_id": "p250_sand", "weight": 55.0},
+            {"skin_id": "ump_carbon", "weight": 32.0},
+            {"skin_id": "kar98_gold", "weight": 10.5},
+            {"skin_id": "m416_tech", "weight": 2.0},
+            {"skin_id": "m416_glacier", "weight": 0.5}
         ]
     },
     {
@@ -106,11 +102,12 @@ CASES = [
         "badge": "OLD RARE",
         "img": "👑",
         "items": [
-            {"skin_id": "kar98_gold", "weight": 40},
-            {"skin_id": "akm_hell", "weight": 35},
-            {"skin_id": "set_mummy", "weight": 15},
-            {"skin_id": "m416_fool", "weight": 7},
-            {"skin_id": "old_s2_mask", "weight": 3}
+            {"skin_id": "ump_carbon", "weight": 48.0},
+            {"skin_id": "kar98_gold", "weight": 38.0},
+            {"skin_id": "akm_hell", "weight": 11.5},
+            {"skin_id": "set_mummy", "weight": 1.8},
+            {"skin_id": "m416_fool", "weight": 0.5},
+            {"skin_id": "old_s2_mask", "weight": 0.2}
         ]
     },
     {
@@ -120,24 +117,26 @@ CASES = [
         "badge": "MYTHIC",
         "img": "🦅",
         "items": [
-            {"skin_id": "m416_tech", "weight": 45},
-            {"skin_id": "set_mummy", "weight": 30},
-            {"skin_id": "m416_glacier", "weight": 15},
-            {"skin_id": "x_raven", "weight": 6},
-            {"skin_id": "x_poseidon", "weight": 4}
+            {"skin_id": "kar98_gold", "weight": 52.0},
+            {"skin_id": "akm_hell", "weight": 33.0},
+            {"skin_id": "m416_tech", "weight": 12.0},
+            {"skin_id": "set_mummy", "weight": 2.0},
+            {"skin_id": "x_raven", "weight": 0.6},
+            {"skin_id": "x_poseidon", "weight": 0.4}
         ]
     },
     {
         "id": "all_in_old",
-        "name": "ОЛД ALL-IN (50/50)",
+        "name": "ОЛД ALL-IN (ХАРДКОР)",
         "price_uc": 1990,
         "badge": "РИСК",
         "img": "💎",
         "items": [
-            {"skin_id": "akm_hell", "weight": 50},
-            {"skin_id": "m416_fool", "weight": 25},
-            {"skin_id": "x_poseidon", "weight": 15},
-            {"skin_id": "old_s2_mask", "weight": 10}
+            {"skin_id": "akm_hell", "weight": 78.0},
+            {"skin_id": "m416_tech", "weight": 16.0},
+            {"skin_id": "m416_fool", "weight": 3.5},
+            {"skin_id": "x_poseidon", "weight": 1.5},
+            {"skin_id": "old_s2_mask", "weight": 1.0}
         ]
     }
 ]
@@ -178,8 +177,6 @@ def get_inventory(user_id: int):
         {"id": r[0], "skin_id": r[1], "name": r[2], "rarity": r[3], "price_uc": r[4], "img": r[5]}
         for r in cursor.fetchall()
     ]
-
-# Команды Telegram-бота
 @dp.message(CommandStart())
 async def cmd_start(message: types.Message):
     args = message.text.split()
@@ -190,7 +187,7 @@ async def cmd_start(message: types.Message):
         except ValueError:
             ref_by = 0
 
-    user, is_new = get_user(message.from_user.id, message.from_user.first_name or "Игрок", ref_by)
+    get_user(message.from_user.id, message.from_user.first_name or "Игрок", ref_by)
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🔥 ОТКРЫТЬ FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL))]
     ])
@@ -201,7 +198,6 @@ async def cmd_start(message: types.Message):
     )
     await message.answer(welcome, parse_mode="HTML", reply_markup=kb)
 
-# Подтверждение оплаты Telegram Stars
 @dp.pre_checkout_query()
 async def on_pre_checkout(pre_checkout_query: PreCheckoutQuery):
     await bot.answer_pre_checkout_query(pre_checkout_query.id, ok=True)
@@ -210,13 +206,17 @@ async def on_pre_checkout(pre_checkout_query: PreCheckoutQuery):
 async def on_successful_payment(message: types.Message):
     payload = message.successful_payment.invoice_payload
     stars_paid = message.successful_payment.total_amount
-    # Расчёт по курсу: 1 Star = 1.3 RUB, 1 UC = 1.4 RUB
     rub_amount = stars_paid * STAR_RATE_RUB
     uc_to_add = round(rub_amount / UC_RATE_RUB, 2)
 
-    user_id = message.from_user.id
-    get_user(user_id, message.from_user.first_name or "Игрок")
-    cursor.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (uc_to_add, user_id))
+    target_user_id = message.from_user.id
+    if payload.startswith("stars_"):
+        parts = payload.split("_")
+        if len(parts) >= 2 and parts[1].isdigit():
+            target_user_id = int(parts[1])
+
+    get_user(target_user_id, message.from_user.first_name or "Игрок")
+    cursor.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (uc_to_add, target_user_id))
     conn.commit()
 
     await message.answer(
@@ -226,10 +226,10 @@ async def on_successful_payment(message: types.Message):
         parse_mode="HTML"
     )
 
-# API для Mini App
 @app.get("/", response_class=HTMLResponse)
 async def index():
-    with open("index.html", "r", encoding="utf-8") as f:
+    html_path = "index.html" if os.path.exists("index.html") else "src/index.html"
+    with open(html_path, "r", encoding="utf-8") as f:
         html = f.read()
     html = html.replace("__SKINS_JSON__", json.dumps(SKINS, ensure_ascii=False))
     html = html.replace("__CASES_JSON__", json.dumps(CASES, ensure_ascii=False))
@@ -272,7 +272,7 @@ async def api_create_stars_invoice(data: dict):
     try:
         invoice_link = await bot.create_invoice_link(
             title=f"Пополнение {uc_amount} UC",
-            description=f"Зачисление {uc_amount} UC на баланс FOUNDER CASE (курс 1 UC = {UC_RATE_RUB} ₽, 1 ⭐ = {STAR_RATE_RUB} ₽)",
+            description=f"Зачисление {uc_amount} UC на баланс FOUNDER CASE (1 UC = {UC_RATE_RUB} ₽, 1 ⭐ = {STAR_RATE_RUB} ₽)",
             payload=f"stars_{user_id}_{stars}",
             provider_token="",
             currency="XTR",
@@ -350,7 +350,7 @@ async def api_upgrade(data: dict):
     if to_price <= from_price:
         return JSONResponse({"ok": False, "error": "Целевой скин должен быть дороже"})
 
-    chance = min(80.0, max(5.0, round((from_price / to_price) * 85, 1)))
+    chance = min(65.0, max(2.0, round((from_price / to_price) * 55, 1)))
     win = random.uniform(0, 100) <= chance
 
     cursor.execute("UPDATE inventory SET status = 'upgraded' WHERE id = ?", (item_id,))
