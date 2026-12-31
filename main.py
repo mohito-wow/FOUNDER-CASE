@@ -13,7 +13,7 @@ from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 logging.basicConfig(level=logging.INFO)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
-WEBAPP_URL = os.getenv("WEBAPP_URL", "")
+WEBAPP_URL = "https://" + "founder-case" + ".onrender.com"
 ADMIN_ID = int(os.getenv("ADMIN_ID", "1840933144"))
 MANAGER_USERNAME = os.getenv("MANAGER_USERNAME", "founder_case_support").replace("@", "")
 
