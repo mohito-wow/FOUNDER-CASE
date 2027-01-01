@@ -199,10 +199,11 @@ async def cmd_start(message: types.Message):
     ref_by = int(args[1]) if len(args) > 1 and args[1].isdigit() else 0
     ensure_user(message.from_user.id, message.from_user.username, message.from_user.full_name, ref_by)
 
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🎰 Открыть FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL))],
-        [InlineKeyboardButton(text="💳 Пополнить через СБП / Менеджер", url=f"https://t.me{MANAGER_USERNAME}")]
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🎰 Открыть FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL.strip()))],
+        [InlineKeyboardButton(text="💳 Пополнить через СБП / Менеджер", url="https://t.me/founder_case_support")]
     ])
+
     await message.answer(
         "🔥 <b>Добро пожаловать в FOUNDER CASE!</b>\n\n"
         "Открывай кейсы PUBG Mobile с X-костюмами, Ледниками и редкими Old-скинами.\n"
