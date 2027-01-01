@@ -479,8 +479,8 @@ async def api_admin_give_uc(request):
 
 async def on_startup(app):
     init_db()
+    await bot.delete_webhook(drop_pending_updates=True)
     asyncio.create_task(dp.start_polling(bot, handle_signals=False))
-
 
 def create_app():
     app = web.Application(client_max_size=15 * 1024 * 1024)
