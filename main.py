@@ -599,20 +599,17 @@ async def api_admin_reward_top(request: Request):
         ORDER BY donated DESC
         LIMIT 3
     """)
-    winners = cur.fetchall()
+        winners = cur.fetchall()
+    rewarded = []
 
-    for idx, w in enumerate(winners):
-        prize = prizes[idx]
     for idx, w in enumerate(winners):
         prize = prizes[idx]
         uid = w["user_id"] if isinstance(w, dict) else w[0]
         uname = (w["username"] if isinstance(w, dict) else w[1]) or f"ID {uid}"
 
-        # Начисляем UC на баланс победителя
         cur.execute("UPDATE users SET balance = COALESCE(balance, 0) + ? WHERE user_id = ?", (prize, uid))
         rewarded.append({"place": idx + 1, "user_id": uid, "username": uname, "prize": prize})
 
-        # Пытаемся отправить уведомление победителю в Telegram
         try:
             await bot.send_message(
                 uid,
@@ -623,9 +620,8 @@ async def api_admin_reward_top(request: Request):
         except Exception:
             pass
 
-    # Обнуляем недельный прогресс донатов для нового сезона
     cur.execute("UPDATE users SET weekly_donated = 0")
     conn.commit()
     conn.close()
 
-    return {"status": "ok", "rewarded": rewarded}
+    return {"ok": True, "rewarded": rewarded}
