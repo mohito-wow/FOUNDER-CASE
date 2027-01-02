@@ -4,16 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FOUNDER CASE</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg: #0c0e14;
-      --card: #151924;
-      --card-2: #1c2231;
+      --bg: #080a0f;
+      --card: #121622;
+      --card-2: #191f30;
       --gold: #f5c518;
+      --gold-glow: rgba(245, 197, 24, 0.35);
       --text: #ffffff;
       --muted: #8b95a8;
-      --border: rgba(245, 197, 24, 0.22);
+      --border: rgba(245, 197, 24, 0.25);
     }
 
     * {
@@ -25,10 +26,10 @@
     }
 
     body {
-      background: var(--bg);
+      background: radial-gradient(circle at 50% 0%, #161b2e 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 85px;
+      padding-bottom: 90px;
       overflow-x: hidden;
       position: relative;
     }
@@ -45,14 +46,25 @@
       position: absolute;
       background: #fff;
       border-radius: 50%;
-      box-shadow: 0 0 6px rgba(245, 197, 24, 0.85);
+      box-shadow: 0 0 8px rgba(245, 197, 24, 0.9);
       animation: twinkle var(--dur) ease-in-out infinite;
       opacity: 0.2;
     }
 
     @keyframes twinkle {
       0%, 100% { opacity: 0.15; transform: scale(0.8); }
-      50% { opacity: 0.95; transform: scale(1.25); }
+      50% { opacity: 0.95; transform: scale(1.3); }
+    }
+
+    /* Плавающая анимация для всех картинок кейсов и скинов */
+    @keyframes floatItem {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.8deg); }
+    }
+
+    .float-anim {
+      animation: floatItem 3.2s ease-in-out infinite;
+      will-change: transform;
     }
 
     .container {
@@ -63,16 +75,18 @@
       padding: 12px 14px;
     }
 
+    /* Шапка */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(21, 25, 36, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(18, 22, 34, 0.92);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 10px 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
 
     .user-info {
@@ -82,43 +96,45 @@
     }
 
     .avatar {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--gold), #ff8c00);
       color: #000;
-      font-weight: 800;
+      font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 17px;
+      box-shadow: 0 0 12px var(--gold-glow);
     }
 
     .user-meta small {
       display: block;
       font-size: 10px;
       color: var(--gold);
-      font-weight: 700;
-      letter-spacing: 0.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
     }
 
     .user-meta span {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .balance-pill {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #1d2333;
+      background: #1b2234;
       border: 1px solid var(--gold);
       border-radius: 999px;
-      padding: 5px 6px 5px 12px;
-      font-weight: 800;
+      padding: 5px 6px 5px 13px;
+      font-weight: 900;
       font-size: 14px;
       color: var(--gold);
       cursor: pointer;
+      box-shadow: 0 0 14px rgba(245, 197, 24, 0.2);
     }
 
     .balance-plus {
@@ -134,32 +150,42 @@
       font-size: 16px;
     }
 
+    /* Исправленная Live-лента без наездов */
     .live-strip {
       display: flex;
       align-items: center;
       gap: 8px;
-      overflow: hidden;
-      background: rgba(21, 25, 36, 0.85);
-      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(18, 22, 34, 0.88);
+      border: 1px solid rgba(255,255,255,0.07);
       border-radius: 12px;
       padding: 7px 10px;
       margin-bottom: 14px;
       font-size: 11px;
+      overflow: hidden;
     }
 
     .live-badge {
-      background: rgba(16, 185, 129, 0.15);
+      background: rgba(16, 185, 129, 0.18);
       color: #10b981;
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 6px;
-      font-weight: 800;
+      font-weight: 900;
       flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .live-track-wrap {
+      flex: 1;
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
     }
 
     .live-ticker {
+      display: inline-block;
       white-space: nowrap;
       color: var(--muted);
-      animation: marquee 18s linear infinite;
+      animation: marquee 22s linear infinite;
     }
 
     @keyframes marquee {
@@ -167,8 +193,13 @@
       100% { transform: translateX(-50%); }
     }
 
-    .tab-view { display: none; }
+    .tab-view { display: none; animation: fadeIn 0.2s ease; }
     .tab-view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .media-box {
       display: flex;
@@ -185,9 +216,10 @@
 
     .media-emoji {
       line-height: 1;
-      filter: drop-shadow(0 4px 10px rgba(245, 197, 24, 0.25));
+      filter: drop-shadow(0 6px 14px rgba(245, 197, 24, 0.35));
     }
 
+    /* Сетка кейсов */
     .cases-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -195,35 +227,52 @@
     }
 
     .case-card {
-      background: linear-gradient(180deg, var(--card-2), var(--card));
+      position: relative;
+      background: linear-gradient(180deg, #1d2438 0%, #111521 100%);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 10px;
+      border-radius: 18px;
+      padding: 16px 10px 14px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.15s;
+      transition: transform 0.15s, border-color 0.2s;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
     }
 
-    .case-card:active { transform: scale(0.97); }
+    .case-card:active { transform: scale(0.96); border-color: var(--gold); }
+
+    .case-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(245, 197, 24, 0.18);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
 
     .case-card h3 {
-      font-size: 13px;
-      font-weight: 800;
-      margin: 8px 0;
-      min-height: 32px;
+      font-size: 12.5px;
+      font-weight: 900;
+      margin: 10px 0 8px;
+      min-height: 30px;
       display: flex;
       align-items: center;
       justify-content: center;
+      letter-spacing: 0.3px;
     }
 
     .price-tag {
       display: inline-block;
-      background: var(--gold);
+      background: linear-gradient(180deg, #ffd43b, var(--gold));
       color: #000;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 12px;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(245, 197, 24, 0.3);
     }
 
     .btn-gold {
@@ -233,22 +282,21 @@
       border: none;
       border-radius: 14px;
       padding: 14px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 4px 16px rgba(245, 197, 24, 0.3);
+      box-shadow: 0 4px 18px rgba(245, 197, 24, 0.35);
+      transition: transform 0.12s;
     }
 
-    .btn-gold:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    .btn-gold:active { transform: scale(0.98); }
+    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
     .roulette-box {
       position: relative;
       width: 100%;
-      height: 130px;
-      background: #0e1118;
+      height: 132px;
+      background: #0b0e16;
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
@@ -264,7 +312,7 @@
       background: var(--gold);
       transform: translateX(-50%);
       z-index: 10;
-      box-shadow: 0 0 12px var(--gold);
+      box-shadow: 0 0 14px var(--gold);
     }
 
     .roulette-track {
@@ -339,19 +387,164 @@
       font-weight: 800;
     }
 
-    .upgrade-section-title {
-      font-size: 13px;
+    /* АПГРЕЙДЕР: Колесо сверху + дуэль снизу */
+    .wheel-stage {
+      background: radial-gradient(circle at 50% 50%, rgba(245, 197, 24, 0.1) 0%, rgba(18, 22, 34, 0.9) 75%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 10px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-top-arrow {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 18px solid var(--gold);
+      z-index: 12;
+      filter: drop-shadow(0 0 8px rgba(245, 197, 24, 0.9));
+    }
+
+    .wheel-spinner-arm {
+      position: absolute;
+      inset: 0;
+      transform: rotate(0deg);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .wheel-ball {
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 12px #fff, 0 0 18px var(--gold);
+    }
+
+    .wheel-center-text {
+      position: absolute;
+      text-align: center;
+    }
+
+    .wheel-center-text .pct {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 16px rgba(245, 197, 24, 0.45);
+    }
+
+    .wheel-center-text small {
+      display: block;
+      font-size: 10px;
       font-weight: 800;
       color: var(--muted);
-      margin: 12px 0 8px;
-      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .scale-label {
+      position: absolute;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+    .scale-0 { top: 2px; left: 56%; }
+    .scale-50 { bottom: 2px; left: 50%; transform: translateX(-50%); }
+    .scale-100 { top: 2px; right: 56%; }
+
+    /* Блок сравнения выбранных скинов под колесом */
+    .upgrade-duel {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .duel-slot {
+      background: #0d1019;
+      border: 1px dashed rgba(245, 197, 24, 0.35);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      min-height: 98px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .duel-slot.filled {
+      border-style: solid;
+      border-color: var(--gold);
+      background: rgba(245, 197, 24, 0.08);
+    }
+
+    .duel-mult {
+      background: rgba(245, 197, 24, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+
+    .upg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0d1019;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .upg-tab-btn {
+      padding: 9px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .upg-tab-btn.active {
+      background: var(--gold);
+      color: #000;
     }
 
     .skins-2col-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      max-height: 220px;
+      max-height: 250px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -368,7 +561,7 @@
 
     .skin-select-card.selected {
       border-color: var(--gold);
-      background: rgba(245, 197, 24, 0.14);
+      background: rgba(245, 197, 24, 0.16);
       box-shadow: 0 0 12px rgba(245, 197, 24, 0.25);
     }
 
@@ -385,78 +578,49 @@
       font-weight: 800;
     }
 
-    .wheel-wrapper {
-      position: relative;
-      width: 240px;
-      height: 240px;
-      margin: 18px auto 12px;
+    /* ТОП ДОНАТЕРОВ */
+    .top-hero {
+      background: linear-gradient(135deg, rgba(245, 197, 24, 0.22), rgba(18, 22, 34, 0.95));
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .top-prizes-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .prize-pill {
+      background: rgba(11, 14, 22, 0.85);
+      border: 1px solid rgba(245, 197, 24, 0.3);
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+
+    .prize-pill b { display: block; font-size: 12px; color: var(--gold); }
+    .prize-pill span { font-size: 10px; color: var(--muted); }
+
+    .donor-row {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 8px;
     }
 
-    .wheel-top-arrow {
-      position: absolute;
-      top: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 10px solid transparent;
-      border-right: 10px solid transparent;
-      border-top: 16px solid var(--gold);
-      z-index: 12;
-      filter: drop-shadow(0 0 6px rgba(245, 197, 24, 0.8));
-    }
+    .donor-row.rank-1 { border-color: #f5c518; background: rgba(245, 197, 24, 0.1); }
+    .donor-row.rank-2 { border-color: #cbd5e1; }
+    .donor-row.rank-3 { border-color: #d97706; }
 
-    .wheel-spinner-arm {
-      position: absolute;
-      inset: 0;
-      transform: rotate(0deg);
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .wheel-ball {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #fff;
-      border: 3px solid var(--gold);
-      box-shadow: 0 0 10px #fff;
-    }
-
-    .wheel-center-text {
-      position: absolute;
-      text-align: center;
-    }
-
-    .wheel-center-text .pct {
-      font-size: 28px;
-      font-weight: 900;
-      color: var(--gold);
-    }
-
-    .wheel-center-text small {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .scale-label {
-      position: absolute;
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--muted);
-    }
-    .scale-0 { top: 2px; left: 56%; }
-    .scale-50 { bottom: 2px; left: 50%; transform: translateX(-50%); }
-    .scale-100 { top: 2px; right: 56%; }
-
+    /* Инвентарь, Профиль, Админка, Модалки */
     .inv-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -498,8 +662,31 @@
       margin-bottom: 12px;
     }
 
+    .social-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .social-btn {
+      background: var(--card-2);
+      border: 1px solid rgba(245, 197, 24, 0.25);
+      border-radius: 12px;
+      padding: 11px 8px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
     .ref-link-box {
-      background: #0e1118;
+      background: #0b0e16;
       border: 1px dashed var(--gold);
       border-radius: 10px;
       padding: 10px;
@@ -514,12 +701,12 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(15, 18, 27, 0.96);
+      background: rgba(12, 15, 24, 0.97);
       backdrop-filter: blur(12px);
       border-top: 1px solid rgba(255,255,255,0.08);
       display: flex;
       justify-content: space-around;
-      padding: 8px 4px 14px;
+      padding: 8px 2px 14px;
       z-index: 50;
     }
 
@@ -531,8 +718,8 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10px;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -542,7 +729,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -600,23 +787,14 @@
       margin-bottom: 10px;
     }
 
-    .result-badge.win {
-      background: rgba(16, 185, 129, 0.2);
-      color: #10b981;
-      border: 1px solid #10b981;
-    }
-
-    .result-badge.lose {
-      background: rgba(239, 68, 68, 0.2);
-      color: #ef4444;
-      border: 1px solid #ef4444;
-    }
+    .result-badge.win { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid #10b981; }
+    .result-badge.lose { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid #ef4444; }
 
     .pay-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      background: #0e1118;
+      background: #0b0e16;
       padding: 5px;
       border-radius: 12px;
       margin: 12px 0;
@@ -633,10 +811,7 @@
       cursor: pointer;
     }
 
-    .pay-tab.active {
-      background: var(--gold);
-      color: #000;
-    }
+    .pay-tab.active { background: var(--gold); color: #000; }
 
     .presets-grid {
       display: grid;
@@ -660,14 +835,37 @@
 
     .dark-input {
       width: 100%;
-      background: #0e1118;
+      background: #0b0e16;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px 12px;
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+
+    .file-upload-btn {
+      display: inline-block;
+      background: rgba(245, 197, 24, 0.16);
+      border: 1px dashed var(--gold);
+      color: var(--gold);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .draft-item-row {
+      background: #0b0e16;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
     }
   </style>
 </head>
@@ -679,7 +877,7 @@
       <div class="user-info">
         <div class="avatar" id="user-avatar">F</div>
         <div class="user-meta">
-          <small>FOUNDER CLUB</small>
+          <small>FOUNDER CASINO</small>
           <span id="user-name">Игрок</span>
         </div>
       </div>
@@ -691,137 +889,188 @@
 
     <div class="live-strip">
       <span class="live-badge">● LIVE</span>
-      <div class="live-ticker">
-        alex_pubg выбил Х-Костюм «Ворон» (1★) &nbsp;•&nbsp; dmitry_777 выбил M416 «Ледник» &nbsp;•&nbsp; killa_pro выбил 1050 UC &nbsp;•&nbsp; ghost_99 выбил McLaren 570S &nbsp;•&nbsp; alex_pubg выбил Х-Костюм «Ворон» (1★)
+      <div class="live-track-wrap">
+        <div class="live-ticker">
+          alex_pubg выбил Х-Костюм «Посейдон» (6★) &nbsp;•&nbsp; dmitry_777 выбил M416 «Ледник» &nbsp;•&nbsp; killa_pro выбил 1800 UC &nbsp;•&nbsp; ghost_99 выбил McLaren 570S &nbsp;•&nbsp; alex_pubg выбил Х-Костюм «Посейдон» (6★)
+        </div>
       </div>
     </div>
 
+    <!-- ВКЛАДКА КЕЙСЫ -->
     <div id="tab-cases" class="tab-view active">
       <div class="cases-grid" id="cases-grid"></div>
     </div>
 
+    <!-- ВКЛАДКА АПГРЕЙДЕР -->
     <div id="tab-upgrade" class="tab-view">
-      <h2 style="font-size:17px; font-weight:900; margin-bottom:4px;">⚡ АПГРЕЙД СКИНОВ</h2>
+      <div class="wheel-stage">
+        <div class="wheel-wrapper">
+          <div class="wheel-top-arrow"></div>
+          <span class="scale-label scale-0">0%</span>
+          <span class="scale-label scale-50">50%</span>
+          <span class="scale-label scale-100">100%</span>
 
-      <div class="upgrade-section-title">1. Ваш предмет из инвентаря (по 2 в ряд):</div>
-      <div class="skins-2col-grid" id="upgrade-source-grid"></div>
+          <svg width="224" height="224" viewBox="0 0 224 224" style="transform: rotate(-90deg);">
+            <circle cx="112" cy="112" r="92" fill="none" stroke="#1b2133" stroke-width="18" />
+            <circle id="upgrade-arc" cx="112" cy="112" r="92" fill="none" stroke="#f5c518" stroke-width="18"
+                    stroke-dasharray="578.05" stroke-dashoffset="578.05" stroke-linecap="round"
+                    style="transition: stroke-dashoffset 0.35s ease;" />
+          </svg>
 
-      <div class="upgrade-section-title">2. Желаемая награда:</div>
-      <div class="skins-2col-grid" id="upgrade-target-grid"></div>
+          <div class="wheel-spinner-arm" id="wheel-arm">
+            <div class="wheel-ball"></div>
+          </div>
 
-      <div class="wheel-wrapper">
-        <div class="wheel-top-arrow"></div>
-        <span class="scale-label scale-0">0%</span>
-        <span class="scale-label scale-50">50%</span>
-        <span class="scale-label scale-100">100%</span>
-
-        <svg width="210" height="210" viewBox="0 0 210 210">
-          <circle cx="105" cy="105" r="90" fill="none" stroke="#1e2436" stroke-width="16"></circle>
-          <circle
-            id="upgrade-arc"
-            cx="105"
-            cy="105"
-            r="90"
-            fill="none"
-            stroke="#f5c518"
-            stroke-width="16"
-            stroke-dasharray="565.48"
-            stroke-dashoffset="565.48"
-            stroke-linecap="round"
-            transform="rotate(-90 105 105)"
-            style="transition: stroke-dashoffset 0.45s ease;"
-          ></circle>
-        </svg>
-
-        <div class="wheel-spinner-arm" id="wheel-arm">
-          <div class="wheel-ball"></div>
+          <div class="wheel-center-text">
+            <div class="pct" id="upgrade-chance-text">0%</div>
+            <small>ШАНС АПГРЕЙДА</small>
+          </div>
         </div>
 
-        <div class="wheel-center-text">
-          <div class="pct" id="upgrade-chance-text">0%</div>
-          <small>ШАНС УСПЕХА</small>
+        <button class="btn-gold" id="btn-do-upgrade" onclick="runUpgrade()">⚡ КРУТИТЬ АПГРЕЙД</button>
+      </div>
+
+      <!-- Сравнение выбранных скинов под колесом -->
+      <div class="upgrade-duel">
+        <div class="duel-slot" id="duel-left">
+          <span style="font-size:11px; color:var(--muted);">Ваш скин</span>
+        </div>
+        <div class="duel-mult" id="duel-mult">x0.0</div>
+        <div class="duel-slot" id="duel-right">
+          <span style="font-size:11px; color:var(--muted);">Желаемый скин</span>
         </div>
       </div>
 
-      <button class="btn-gold" id="btn-do-upgrade" onclick="runUpgrade()">ПРОКАЧАТЬ СКИН</button>
+      <!-- Вкладки выбора скинов по 2 в ряд -->
+      <div class="upg-tabs">
+        <button class="upg-tab-btn active" id="utab-inv" onclick="switchUpgList('inv')">🎒 Ваши скины</button>
+        <button class="upg-tab-btn" id="utab-trg" onclick="switchUpgList('trg')">🎯 Желаемый приз</button>
+      </div>
+
+      <div id="upg-list-inv" class="skins-2col-grid"></div>
+      <div id="upg-list-trg" class="skins-2col-grid" style="display:none;"></div>
     </div>
 
+    <!-- ВКЛАДКА ТОП ДОНАТЕРОВ -->
+    <div id="tab-top" class="tab-view">
+      <div class="top-hero">
+        <h2 style="font-size:17px; font-weight:900; color:var(--gold);">🏆 ТОП ДОНАТЕРОВ НЕДЕЛИ</h2>
+        <p style="font-size:11px; color:var(--muted); margin-top:4px;">До раздачи призов: <b id="top-timer" style="color:#fff;">--д --ч --м</b></p>
+        <div class="top-prizes-row">
+          <div class="prize-pill"><b>🥇 5 000 UC</b><span>1 место</span></div>
+          <div class="prize-pill"><b>🥈 2 500 UC</b><span>2 место</span></div>
+          <div class="prize-pill"><b>🥉 1 000 UC</b><span>3 место</span></div>
+        </div>
+      </div>
+      <div id="top-donors-list"></div>
+    </div>
+
+    <!-- ВКЛАДКА ИНВЕНТАРЬ -->
     <div id="tab-inventory" class="tab-view">
       <h2 style="font-size:17px; font-weight:900; margin-bottom:12px;">🎒 МОЙ ИНВЕНТАРЬ</h2>
       <div class="inv-grid" id="inventory-grid"></div>
     </div>
 
+    <!-- ВКЛАДКА ПРОФИЛЬ И СОЦСЕТИ -->
     <div id="tab-profile" class="tab-view">
       <div class="profile-box">
-        <h3 style="font-size:15px; margin-bottom:6px;">👥 Реферальная программа</h3>
-        <p style="font-size:12px; color:var(--muted);">Получай <b>5%</b> с каждого пополнения приглашенных друзей!</p>
-        <div class="ref-link-box" id="ref-link">Загрузка...</div>
-        <button class="btn-gold" style="padding:10px; font-size:12px;" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button>
-        <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:13px;">
-          <span>Приглашено: <b id="ref-count">0</b></span>
-          <span>Заработано: <b style="color:var(--gold);" id="ref-earned">0 UC</b></span>
+        <h3 style="font-size:15px; margin-bottom:6px;">🌐 Наши проекты и соцсети</h3>
+        <p style="font-size:12px; color:var(--muted);">Подписывайся на наши ресурсы, следи за розыгрышами и отзывами:</p>
+        <div class="social-grid">
+          <div class="social-btn" onclick="openExternal('https://t.me')">
+            <span style="font-size:18px;">💬</span>
+            <span>Поддержка / Вывод</span>
+          </div>
+          <div class="social-btn" onclick="openExternal('https://t.me')">
+            <span style="font-size:18px;">📢</span>
+            <span>Канал проекта</span>
+          </div>
+          <div class="social-btn" onclick="openExternal('https://t.me')">
+            <span style="font-size:18px;">⭐</span>
+            <span>Отзывы игроков</span>
+          </div>
+          <div class="social-btn" onclick="openExternal('https://t.me')">
+            <span style="font-size:18px;">🔥</span>
+            <span>Чат игроков</span>
+          </div>
         </div>
       </div>
 
       <div class="profile-box">
-        <h3 style="font-size:15px; margin-bottom:6px;">🆘 Поддержка</h3>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">По вопросам пополнения через СБП/карту и вывода скинов:</p>
-        <button class="btn-gold" style="padding:11px; font-size:13px;" onclick="openManagerChat('Здравствуйте! Пишу по поводу бота FOUNDER CASE.')">
-          НАПИСАТЬ @FOUNDER_CASE_SUPPORT
-        </button>
+        <h3 style="font-size:15px; margin-bottom:6px;">👥 Реферальная программа</h3>
+        <p style="font-size:12px; color:var(--muted);">Получай <b>5%</b> с каждого пополнения приглашенных друзей!</p>
+        <div class="ref-link-box" id="ref-link">https://t.me...</div>
+        <button class="btn-gold" style="padding:10px; font-size:12px;" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button>
+        <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:13px;">
+          <span>Приглашено: <b id="ref-count">0</b></span>
+          <span>Заработано: <b id="ref-earned" style="color:var(--gold);">0 UC</b></span>
+        </div>
       </div>
     </div>
 
+    <!-- ВКЛАДКА АДМИН-ПАНЕЛЬ -->
     <div id="tab-admin" class="tab-view">
       <div class="profile-box">
-        <h3 style="font-size:15px; margin-bottom:10px; color:var(--gold);">💎 Выдать UC игроку</h3>
+        <h3 style="font-size:15px; margin-bottom:8px; color:var(--gold);">🛠️ Конструктор нового кейса</h3>
+        <input class="dark-input" id="new-case-name" placeholder="Название кейса (напр. GODZILLA VIP)" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input class="dark-input" id="new-case-price" type="number" placeholder="Цена (UC)" />
+          <input class="dark-input" id="new-case-badge" placeholder="Бейдж (VIP, NEW, ХИТ)" />
+        </div>
+
+        <label class="file-upload-btn">
+          📷 Загрузить фото кейса с телефона
+          <input type="file" accept="image/*" style="display:none;" onchange="handleCasePhoto(this)" />
+        </label>
+        <div id="new-case-photo-status" style="font-size:11px; color:var(--muted); margin-bottom:10px; text-align:center;">Фото не выбрано (будет 🎁)</div>
+
+        <div style="font-size:12px; font-weight:800; color:var(--gold); margin: 8px 0;">Скины внутри этого кейса:</div>
+        <div id="draft-items-container"></div>
+
+        <button class="btn-gold" style="background:#1c2231; color:var(--gold); border:1px solid var(--gold); padding:10px; font-size:12px; margin-bottom:10px;" onclick="addDraftItemRow()">
+          + ДОБАВИТЬ СКИН В КЕЙС
+        </button>
+
+        <button class="btn-gold" style="padding:12px; font-size:13px;" onclick="submitFullCase()">
+          ✅ СОЗДАТЬ КЕЙС С ЭТИМИ СКИНАМИ
+        </button>
+      </div>
+
+      <div class="profile-box">
+        <h3 style="font-size:15px; margin-bottom:8px; color:var(--gold);">💎 Выдать UC (и добавить в Топ)</h3>
         <input class="dark-input" id="adm-uid" type="number" placeholder="Telegram ID игрока" />
-        <input class="dark-input" id="adm-uc" type="number" placeholder="Сумма UC" />
+        <input class="dark-input" id="adm-uc" type="number" placeholder="Количество UC" />
         <button class="btn-gold" style="padding:10px; font-size:13px;" onclick="adminGiveUC()">НАЧИСЛИТЬ UC</button>
       </div>
 
       <div class="profile-box">
-        <h3 style="font-size:15px; margin-bottom:10px; color:var(--gold);">📦 Добавить новый кейс</h3>
-        <input class="dark-input" id="adm-cname" placeholder="Название кейса" />
-        <input class="dark-input" id="adm-cprice" type="number" placeholder="Цена в UC" />
-        <input class="dark-input" id="adm-cimg" placeholder="Эмодзи (например 🎁) или URL картинки" />
-        <button class="btn-gold" style="padding:10px; font-size:13px;" onclick="adminAddCase()">СОЗДАТЬ КЕЙС</button>
+        <h3 style="font-size:15px; margin-bottom:6px; color:var(--gold);">🏆 Итоги недели (Топ донатеров)</h3>
+        <p style="font-size:11px; color:var(--muted); margin-bottom:10px;">Автоматически начислит 5000 / 2500 / 1000 UC топ-3 игрокам и обнулит счётчик недели.</p>
+        <button class="btn-gold" style="padding:10px; font-size:12px;" onclick="adminRewardTop()">ВЫДАТЬ ПРИЗЫ И ОБНУЛИТЬ НЕДЕЛЮ</button>
       </div>
 
       <div class="profile-box">
-        <h3 style="font-size:15px; margin-bottom:10px; color:var(--gold);">🔫 Добавить скин в кейс</h3>
-        <input class="dark-input" id="adm-icase" type="number" placeholder="ID кейса (1, 2, 3...)" />
-        <input class="dark-input" id="adm-iname" placeholder="Название скина" />
-        <input class="dark-input" id="adm-iprice" type="number" placeholder="Цена в UC" />
-        <input class="dark-input" id="adm-iimg" placeholder="Эмодзи (например 🔫) или URL картинки" />
-        <input class="dark-input" id="adm-iweight" type="number" placeholder="Шанс (вес, например 5)" />
-        <button class="btn-gold" style="padding:10px; font-size:13px;" onclick="adminAddItem()">ДОБАВИТЬ ПРЕДМЕТ</button>
+        <h3 style="font-size:15px; margin-bottom:8px; color:var(--gold);">🗑️ Управление кейсами</h3>
+        <div id="admin-cases-list"></div>
       </div>
     </div>
   </div>
 
-  <div class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('cases', this)">
-      <span class="ico">📦</span>Кейсы
-    </button>
-    <button class="nav-btn" onclick="switchTab('upgrade', this)">
-      <span class="ico">⚡</span>Апгрейд
-    </button>
-    <button class="nav-btn" onclick="switchTab('inventory', this)">
-      <span class="ico">🎒</span>Инвентарь
-    </button>
-    <button class="nav-btn" onclick="switchTab('profile', this)">
-      <span class="ico">👤</span>Профиль
-    </button>
-    <button class="nav-btn" id="nav-admin-btn" style="display:none;" onclick="switchTab('admin', this)">
-      <span class="ico">⚙️</span>Админ
-    </button>
-  </div>
+  <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('cases', this)"><span class="ico">📦</span>Кейсы</button>
+    <button class="nav-btn" onclick="switchTab('upgrade', this)"><span class="ico">⚡</span>Апгрейд</button>
+    <button class="nav-btn" onclick="switchTab('top', this)"><span class="ico">🏆</span>Топ</button>
+    <button class="nav-btn" onclick="switchTab('inventory', this)"><span class="ico">🎒</span>Инвентарь</button>
+    <button class="nav-btn" onclick="switchTab('profile', this)"><span class="ico">👤</span>Профиль</button>
+    <button class="nav-btn" id="nav-admin-btn" style="display:none;" onclick="switchTab('admin', this)"><span class="ico">⚙️</span>Админ</button>
+  </nav>
 
+  <!-- МОДАЛКА ОТКРЫТИЯ КЕЙСА -->
   <div class="modal-backdrop" id="case-modal">
     <div class="modal-card">
       <button class="modal-close" onclick="closeModal('case-modal')">✕</button>
-      <h3 id="modal-case-title" style="font-size:16px; font-weight:900;">КЕЙС</h3>
+      <h3 id="modal-case-title" style="font-size:17px; font-weight:900;">КЕЙС</h3>
 
       <div class="roulette-box">
         <div class="roulette-pointer"></div>
@@ -830,11 +1079,12 @@
 
       <button class="btn-gold" id="btn-spin-case" onclick="spinCase()">ОТКРЫТЬ</button>
 
-      <div style="font-size:13px; font-weight:800; color:var(--muted); margin-top:16px;">Содержимое кейса:</div>
+      <div style="font-size:12px; color:var(--muted); margin-top:14px; font-weight:700;">Содержимое кейса:</div>
       <div class="contents-grid" id="modal-case-contents"></div>
     </div>
   </div>
 
+  <!-- МОДАЛКА ПОПОЛНЕНИЯ -->
   <div class="modal-backdrop" id="deposit-modal">
     <div class="modal-card">
       <button class="modal-close" onclick="closeModal('deposit-modal')">✕</button>
@@ -855,10 +1105,8 @@
           <button class="preset-btn" onclick="setStarsUC(600)"><b>900 ⭐</b><span>600 UC</span></button>
           <button class="preset-btn" onclick="setStarsUC(1500)"><b>2250 ⭐</b><span>1500 UC</span></button>
         </div>
-        <input class="dark-input" id="stars-uc-input" type="number" value="100" placeholder="Количество UC" oninput="updateStarsCalc()" />
-        <div id="stars-calc-hint" style="font-size:12px; color:var(--gold); margin-bottom:10px; text-align:center; font-weight:700;">
-          К оплате: 150 Stars → получите 100 UC
-        </div>
+        <input class="dark-input" id="stars-uc-input" type="number" value="100" oninput="updateStarsCalc()" placeholder="Сколько UC нужно?" />
+        <div id="stars-calc-hint" style="font-size:12px; color:var(--gold); margin-bottom:10px; font-weight:700;">К оплате: 150 Stars → получите 100 UC</div>
         <button class="btn-gold" onclick="payWithStars()">ОПЛАТИТЬ ЧЕРЕЗ STARS</button>
       </div>
 
@@ -872,15 +1120,14 @@
           <button class="preset-btn" onclick="setRubAmount(600)"><b>600 ₽</b><span>500 UC</span></button>
           <button class="preset-btn" onclick="setRubAmount(1200)"><b>1200 ₽</b><span>1000 UC</span></button>
         </div>
-        <input class="dark-input" id="rub-input" type="number" value="360" placeholder="Сумма в рублях (₽)" oninput="updateRubCalc()" />
-        <div id="rub-calc-hint" style="font-size:12px; color:var(--gold); margin-bottom:10px; text-align:center; font-weight:700;">
-          Сумма: 360 ₽ → получите 300 UC
-        </div>
+        <input class="dark-input" id="rub-input" type="number" value="360" oninput="updateRubCalc()" placeholder="Сумма в рублях (₽)" />
+        <div id="rub-calc-hint" style="font-size:12px; color:var(--gold); margin-bottom:10px; font-weight:700;">Сумма: 360 ₽ → получите 300 UC</div>
         <button class="btn-gold" onclick="payWithManager()">ОПЛАТИТЬ ЧЕРЕЗ МЕНЕДЖЕРА</button>
       </div>
     </div>
   </div>
 
+  <!-- МОДАЛКА РЕЗУЛЬТАТА -->
   <div class="modal-backdrop" id="result-modal" style="z-index: 200;">
     <div class="modal-card">
       <div class="result-banner">
@@ -892,7 +1139,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const tg = window.Telegram.WebApp;
     tg.expand();
@@ -906,25 +1152,57 @@
       cases: [],
       inventory: [],
       allSkins: [],
+      topDonors: [],
+      secondsLeft: 0,
       managerUsername: "founder_case_support",
       botUsername: "",
       activeCase: null,
       spinning: false,
       selectedInvId: null,
-      selectedTargetId: null
+      selectedTargetId: null,
+      newCasePhoto: "🎁",
+      draftItems: []
     };
 
-    function renderMedia(val, sizePx) {
+    function renderMedia(val, sizePx, isFloating = false) {
       const s = String(val || "🎁").trim();
-      if (s.startsWith("http://") || s.startsWith("https://")) {
-        return '<div class="media-box" style="width:' + sizePx + 'px;height:' + sizePx + 'px;"><img src="' + s + '" alt="" /></div>';
+      const cls = isFloating ? "media-box float-anim" : "media-box";
+      if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("data:image")) {
+        return '<div class="' + cls + '" style="width:' + sizePx + 'px;height:' + sizePx + 'px;"><img src="' + s + '" alt="" /></div>';
       }
-      return '<div class="media-box" style="width:' + sizePx + 'px;height:' + sizePx + 'px;"><span class="media-emoji" style="font-size:' + Math.round(sizePx * 0.72) + 'px;">' + s + '</span></div>';
+      return '<div class="' + cls + '" style="width:' + sizePx + 'px;height:' + sizePx + 'px;"><span class="media-emoji" style="font-size:' + Math.round(sizePx * 0.72) + 'px;">' + s + '</span></div>';
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxDim = 260;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else if (h > maxDim) {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/png", 0.85));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function generateStars() {
       const bg = document.getElementById("stars-bg");
-      for (let i = 0; i < 45; i++) {
+      for (let i = 0; i < 50; i++) {
         const dot = document.createElement("div");
         dot.className = "star-dot";
         const size = (Math.random() * 2.5 + 1).toFixed(1) + "px";
@@ -938,6 +1216,18 @@
       }
     }
     generateStars();
+
+    function startTopTimer() {
+      setInterval(() => {
+        if (state.secondsLeft > 0) state.secondsLeft--;
+        const d = Math.floor(state.secondsLeft / 86400);
+        const h = Math.floor((state.secondsLeft % 86400) / 3600);
+        const m = Math.floor((state.secondsLeft % 3600) / 60);
+        const el = document.getElementById("top-timer");
+        if (el) el.innerText = d + "д " + h + "ч " + m + "м";
+      }, 1000);
+    }
+    startTopTimer();
 
     async function initApp() {
       const res = await fetch("/api/init", {
@@ -954,6 +1244,8 @@
       state.cases = data.cases;
       state.inventory = data.inventory;
       state.allSkins = data.all_skins;
+      state.topDonors = data.top_donors || [];
+      state.secondsLeft = data.seconds_left || 0;
       state.managerUsername = data.manager_username || "founder_case_support";
       state.botUsername = data.bot_username || "";
 
@@ -963,6 +1255,11 @@
 
       if (data.is_admin) {
         document.getElementById("nav-admin-btn").style.display = "flex";
+        renderAdminCasesList();
+        if (state.draftItems.length === 0) {
+          addDraftItemRow();
+          addDraftItemRow();
+        }
       }
 
       document.getElementById("ref-link").innerText = "https://" + "t.me/" + state.botUsername + "?start=" + tgUser.id;
@@ -970,6 +1267,7 @@
       document.getElementById("ref-earned").innerText = data.user.ref_earned + " UC";
 
       renderCases();
+      renderTopDonors();
       renderInventory();
       renderUpgradeGrids();
     }
@@ -987,13 +1285,15 @@
 
       if (tabName === "upgrade") renderUpgradeGrids();
       if (tabName === "inventory") renderInventory();
+      if (tabName === "top") renderTopDonors();
     }
 
     function renderCases() {
       const grid = document.getElementById("cases-grid");
       grid.innerHTML = state.cases.map(c =>
         '<div class="case-card" onclick="openCaseModal(' + c.id + ')">' +
-          renderMedia(c.image, 76) +
+          (c.badge ? '<div class="case-badge">' + c.badge + '</div>' : '') +
+          renderMedia(c.image, 80, true) +
           '<h3>' + c.name + '</h3>' +
           '<div class="price-tag">' + c.price + ' UC</div>' +
         '</div>'
@@ -1011,7 +1311,7 @@
 
       document.getElementById("modal-case-contents").innerHTML = c.items.map(it =>
         '<div class="content-card rarity-' + it.rarity + '">' +
-          renderMedia(it.image, 44) +
+          renderMedia(it.image, 44, true) +
           '<div class="c-name">' + it.name + '</div>' +
           '<span>' + it.price + ' UC</span>' +
         '</div>'
@@ -1037,7 +1337,7 @@
 
       track.innerHTML = strip.map(it =>
         '<div class="roulette-item rarity-' + it.rarity + '">' +
-          renderMedia(it.image, 48) +
+          renderMedia(it.image, 48, false) +
           '<div class="r-name">' + it.name + '</div>' +
           '<div class="r-price">' + it.price + ' UC</div>' +
         '</div>'
@@ -1102,16 +1402,24 @@
       }, 4400);
     }
 
+    /* АПГРЕЙДЕР */
+    function switchUpgList(mode) {
+      document.getElementById("utab-inv").classList.toggle("active", mode === "inv");
+      document.getElementById("utab-trg").classList.toggle("active", mode === "trg");
+      document.getElementById("upg-list-inv").style.display = mode === "inv" ? "grid" : "none";
+      document.getElementById("upg-list-trg").style.display = mode === "trg" ? "grid" : "none";
+    }
+
     function renderUpgradeGrids() {
-      const srcGrid = document.getElementById("upgrade-source-grid");
-      const trgGrid = document.getElementById("upgrade-target-grid");
+      const srcGrid = document.getElementById("upg-list-inv");
+      const trgGrid = document.getElementById("upg-list-trg");
 
       if (state.inventory.length === 0) {
-        srcGrid.innerHTML = '<div style="grid-column:1/-1; font-size:12px; color:var(--muted); padding:10px; background:var(--card); border-radius:12px;">В инвентаре пока нет скинов. Выбейте их в кейсах!</div>';
+        srcGrid.innerHTML = '<div style="grid-column:1/-1; font-size:12px; color:var(--muted); padding:12px; background:var(--card); border-radius:12px; text-align:center;">В инвентаре пока нет скинов. Выбейте их в кейсах!</div>';
       } else {
         srcGrid.innerHTML = state.inventory.map(it =>
           '<div class="skin-select-card ' + (state.selectedInvId === it.id ? 'selected' : '') + '" onclick="selectUpgradeSource(' + it.id + ')">' +
-            renderMedia(it.item_image, 52) +
+            renderMedia(it.item_image, 52, true) +
             '<div class="s-title">' + it.item_name + '</div>' +
             '<div class="s-uc">' + it.item_price + ' UC</div>' +
           '</div>'
@@ -1120,7 +1428,7 @@
 
       trgGrid.innerHTML = state.allSkins.map(sk =>
         '<div class="skin-select-card ' + (state.selectedTargetId === sk.id ? 'selected' : '') + '" onclick="selectUpgradeTarget(' + sk.id + ')">' +
-          renderMedia(sk.image, 52) +
+          renderMedia(sk.image, 52, true) +
           '<div class="s-title">' + sk.name + '</div>' +
           '<div class="s-uc">' + sk.price + ' UC</div>' +
         '</div>'
@@ -1132,6 +1440,7 @@
     function selectUpgradeSource(invId) {
       state.selectedInvId = invId;
       renderUpgradeGrids();
+      switchUpgList("trg");
     }
 
     function selectUpgradeTarget(skinId) {
@@ -1144,13 +1453,40 @@
       const trg = state.allSkins.find(x => x.id === state.selectedTargetId);
       const arc = document.getElementById("upgrade-arc");
       const pctText = document.getElementById("upgrade-chance-text");
-      const circumference = 565.48;
+      const leftSlot = document.getElementById("duel-left");
+      const rightSlot = document.getElementById("duel-right");
+      const multBadge = document.getElementById("duel-mult");
+      const circumference = 578.05;
+
+      if (src) {
+        leftSlot.classList.add("filled");
+        leftSlot.innerHTML = renderMedia(src.item_image, 44, true) +
+          '<div style="font-size:10px; font-weight:800; margin-top:4px;">' + src.item_name + '</div>' +
+          '<div style="font-size:10px; color:var(--gold); font-weight:800;">' + src.item_price + ' UC</div>';
+      } else {
+        leftSlot.classList.remove("filled");
+        leftSlot.innerHTML = '<span style="font-size:11px; color:var(--muted);">1. Ваш скин</span>';
+      }
+
+      if (trg) {
+        rightSlot.classList.add("filled");
+        rightSlot.innerHTML = renderMedia(trg.image, 44, true) +
+          '<div style="font-size:10px; font-weight:800; margin-top:4px;">' + trg.name + '</div>' +
+          '<div style="font-size:10px; color:var(--gold); font-weight:800;">' + trg.price + ' UC</div>';
+      } else {
+        rightSlot.classList.remove("filled");
+        rightSlot.innerHTML = '<span style="font-size:11px; color:var(--muted);">2. Желаемый приз</span>';
+      }
 
       if (!src || !trg || trg.price <= src.item_price) {
         pctText.innerText = "0%";
+        multBadge.innerText = "x0.0";
         arc.style.strokeDashoffset = circumference;
         return;
       }
+
+      const mult = (trg.price / src.item_price).toFixed(2);
+      multBadge.innerText = "x" + mult;
 
       const raw = (src.item_price / trg.price) * 100 * 0.72;
       const chance = Math.min(Math.max(raw, 1.0), 75.0);
@@ -1162,7 +1498,7 @@
 
     async function runUpgrade() {
       if (!state.selectedInvId || !state.selectedTargetId) {
-        showResultModal(false, "Выберите скины", "Нажмите на ваш скин и на желаемую награду в списках выше.", "⚡");
+        showResultModal(false, "Выберите скины", "Выберите ваш скин и желаемый приз под колесом.", "⚡");
         return;
       }
 
@@ -1207,21 +1543,33 @@
         btn.disabled = false;
 
         if (data.success) {
-          showResultModal(
-            true,
-            "УЛУЧШЕНО: " + data.target.name,
-            "Поздравляем! Новый скин (" + data.target.price + " UC) добавлен в инвентарь.",
-            data.target.image
-          );
+          showResultModal(true, "УЛУЧШЕНО: " + data.target.name, "Поздравляем! Новый скин (" + data.target.price + " UC) добавлен в инвентарь.", data.target.image);
         } else {
-          showResultModal(
-            false,
-            "Не повезло, скин сгорел!",
-            "Повезёт в следующий раз! Попробуйте снова.",
-            "💥"
-          );
+          showResultModal(false, "Не повезло, скин сгорел!", "Повезёт в следующий раз! Попробуйте снова.", "💥");
         }
       }, 3400);
+    }
+
+    function renderTopDonors() {
+      const box = document.getElementById("top-donors-list");
+      if (!state.topDonors || state.topDonors.length === 0) {
+        box.innerHTML = '<div style="text-align:center; color:var(--muted); padding:24px; background:var(--card); border-radius:16px;">На этой неделе ещё никто не пополнял баланс. Стань первым лидером!</div>';
+        return;
+      }
+
+      const medals = ["🥇", "🥈", "🥉"];
+      box.innerHTML = state.topDonors.map((d, i) => {
+        const rank = i + 1;
+        const badge = medals[i] || ("#" + rank);
+        const name = d.username ? ("@" + d.username) : d.first_name;
+        return '<div class="donor-row rank-' + rank + '">' +
+          '<div style="display:flex; align-items:center; gap:10px;">' +
+            '<span style="font-size:18px; font-weight:900; min-width:28px;">' + badge + '</span>' +
+            '<b style="font-size:14px;">' + name + '</b>' +
+          '</div>' +
+          '<span style="color:var(--gold); font-weight:900; font-size:14px;">' + Math.floor(d.donated) + ' UC</span>' +
+        '</div>';
+      }).join("");
     }
 
     function renderInventory() {
@@ -1233,7 +1581,7 @@
 
       grid.innerHTML = state.inventory.map(it =>
         '<div class="inv-card">' +
-          renderMedia(it.item_image, 58) +
+          renderMedia(it.item_image, 60, true) +
           '<div style="font-size:12px; font-weight:800; margin-top:6px;">' + it.item_name + '</div>' +
           '<div style="font-size:12px; color:var(--gold); font-weight:800; margin-top:3px;">' + it.item_price + ' UC</div>' +
           '<div class="inv-actions">' +
@@ -1335,7 +1683,11 @@
 
     function openManagerChat(messageText) {
       const url = "https://" + "t.me/" + state.managerUsername + "?text=" + encodeURIComponent(messageText);
-      if (tg.openTelegramLink) {
+      openExternal(url);
+    }
+
+    function openExternal(url) {
+      if (tg.openTelegramLink && url.includes("t.me/")) {
         tg.openTelegramLink(url);
       } else {
         window.open(url, "_blank");
@@ -1349,7 +1701,7 @@
 
       document.getElementById("res-title").innerText = title;
       document.getElementById("res-desc").innerText = desc;
-      document.getElementById("res-media").innerHTML = renderMedia(mediaVal, 84);
+      document.getElementById("res-media").innerHTML = renderMedia(mediaVal, 84, true);
 
       document.getElementById("result-modal").classList.add("open");
     }
@@ -1364,6 +1716,126 @@
       showResultModal(true, "Ссылка скопирована!", "Отправьте её друзьям и получайте 5% с их пополнений.", "🔗");
     }
 
+    function handleCasePhoto(input) {
+      if (!input.files || !input.files[0]) return;
+      compressImageFile(input.files[0], (dataUrl) => {
+        state.newCasePhoto = dataUrl;
+        document.getElementById("new-case-photo-status").innerText = "✅ Фото кейса загружено!";
+        document.getElementById("new-case-photo-status").style.color = "#10b981";
+      });
+    }
+
+    function addDraftItemRow() {
+      state.draftItems.push({ name: "", price: "", weight: 10, image: "🔫", rarity: "purple", is_uc: 0 });
+      renderDraftItems();
+    }
+
+    function removeDraftItemRow(idx) {
+      state.draftItems.splice(idx, 1);
+      renderDraftItems();
+    }
+
+    function handleDraftItemPhoto(idx, input) {
+      if (!input.files || !input.files[0]) return;
+      compressImageFile(input.files[0], (dataUrl) => {
+        state.draftItems[idx].image = dataUrl;
+        renderDraftItems();
+      });
+    }
+    function renderDraftItems() {
+      const box = document.getElementById("draft-items-container");
+      box.innerHTML = state.draftItems.map((it, idx) =>
+        '<div class="draft-item-row">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+            '<b style="font-size:12px; color:var(--gold);">Скин #' + (idx + 1) + '</b>' +
+            '<button style="background:none; border:none; color:#ef4444; font-size:12px; font-weight:800;" onclick="removeDraftItemRow(' + idx + ')">Удалить ✕</button>' +
+          '</div>' +
+          '<input class="dark-input" placeholder="Название скина (напр. M416 Ледник)" value="' + it.name + '" oninput="state.draftItems[' + idx + '].name=this.value" />' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">' +
+            '<input class="dark-input" type="number" placeholder="Цена (UC)" value="' + it.price + '" oninput="state.draftItems[' + idx + '].price=this.value" />' +
+            '<input class="dark-input" type="number" placeholder="Шанс (вес)" value="' + it.weight + '" oninput="state.draftItems[' + idx + '].weight=this.value" />' +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">' +
+            '<select class="dark-input" onchange="state.draftItems[' + idx + '].rarity=this.value">' +
+              '<option value="blue" ' + (it.rarity==='blue'?'selected':'') + '>Синий</option>' +
+              '<option value="purple" ' + (it.rarity==='purple'?'selected':'') + '>Фиолетовый</option>' +
+              '<option value="pink" ' + (it.rarity==='pink'?'selected':'') + '>Розовый</option>' +
+              '<option value="red" ' + (it.rarity==='red'?'selected':'') + '>Красный</option>' +
+              '<option value="gold" ' + (it.rarity==='gold'?'selected':'') + '>Золотой</option>' +
+            '</select>' +
+            '<select class="dark-input" onchange="state.draftItems[' + idx + '].is_uc=Number(this.value)">' +
+              '<option value="0" ' + (it.is_uc===0?'selected':'') + '>Скин в инвентарь</option>' +
+              '<option value="1" ' + (it.is_uc===1?'selected':'') + '>Сразу UC на баланс</option>' +
+            '</select>' +
+          '</div>' +
+          '<label class="file-upload-btn" style="margin-bottom:0;">' +
+            (it.image.startsWith("data:image") ? "✅ Фото скина загружено (нажми чтобы сменить)" : "📷 Загрузить фото скина с телефона") +
+            '<input type="file" accept="image/*" style="display:none;" onchange="handleDraftItemPhoto(' + idx + ', this)" />' +
+          '</label>' +
+        '</div>'
+      ).join("");
+    }
+
+    async function submitFullCase() {
+      const name = document.getElementById("new-case-name").value.trim();
+      const price = Number(document.getElementById("new-case-price").value || 0);
+      const badge = document.getElementById("new-case-badge").value.trim();
+
+      if (!name || price <= 0) {
+        showResultModal(false, "Ошибка", "Укажите название и цену кейса!", "⚠️");
+        return;
+      }
+
+      const validItems = state.draftItems.filter(x => x.name.trim() && Number(x.price) > 0);
+      if (validItems.length === 0) {
+        showResultModal(false, "Добавьте скины", "Добавьте хотя бы один скин внутрь кейса!", "⚠️");
+        return;
+      }
+
+      await fetch("/api/admin/create_full_case", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          admin_id: tgUser.id,
+          name: name,
+          price: price,
+          badge: badge,
+          image: state.newCasePhoto,
+          items: validItems
+        })
+      });
+
+      document.getElementById("new-case-name").value = "";
+      document.getElementById("new-case-price").value = "";
+      document.getElementById("new-case-badge").value = "";
+      state.newCasePhoto = "🎁";
+      document.getElementById("new-case-photo-status").innerText = "Фото не выбрано (будет 🎁)";
+      state.draftItems = [];
+      addDraftItemRow();
+
+      showResultModal(true, "Кейс создан!", "Кейс «" + name + "» со всеми скинами добавлен на витрину.", "🎁");
+      initApp();
+    }
+
+    function renderAdminCasesList() {
+      const list = document.getElementById("admin-cases-list");
+      list.innerHTML = state.cases.map(c =>
+        '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06);">' +
+          '<span style="font-size:13px; font-weight:700;">' + c.name + ' (' + c.price + ' UC)</span>' +
+          '<button style="background:rgba(239,68,68,0.2); color:#ef4444; border:none; border-radius:8px; padding:5px 10px; font-size:11px; font-weight:800;" onclick="adminDeleteCase(' + c.id + ')">Удалить</button>' +
+        '</div>'
+      ).join("");
+    }
+
+    async function adminDeleteCase(caseId) {
+      await fetch("/api/admin/delete_case", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ admin_id: tgUser.id, case_id: caseId })
+      });
+      initApp();
+    }
+
     async function adminGiveUC() {
       await fetch("/api/admin/give_uc", {
         method: "POST",
@@ -1371,42 +1843,22 @@
         body: JSON.stringify({
           admin_id: tgUser.id,
           target_id: Number(document.getElementById("adm-uid").value),
-          amount: Number(document.getElementById("adm-uc").value)
+          amount: Number(document.getElementById("adm-uc").value),
+          count_in_top: true
         })
       });
-      showResultModal(true, "Готово!", "UC успешно начислены игроку.", "💎");
+      showResultModal(true, "Готово!", "UC начислены игроку и учтены в Топе недели.", "💎");
       initApp();
     }
 
-    async function adminAddCase() {
-      await fetch("/api/admin/add_case", {
+    async function adminRewardTop() {
+      const res = await fetch("/api/admin/reward_top", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          admin_id: tgUser.id,
-          name: document.getElementById("adm-cname").value,
-          price: Number(document.getElementById("adm-cprice").value),
-          image: document.getElementById("adm-cimg").value || "🎁"
-        })
+        body: JSON.stringify({ admin_id: tgUser.id })
       });
-      showResultModal(true, "Кейс создан!", "Новый кейс появился в списке.", "📦");
-      initApp();
-    }
-
-    async function adminAddItem() {
-      await fetch("/api/admin/add_item", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          admin_id: tgUser.id,
-          case_id: Number(document.getElementById("adm-icase").value),
-          name: document.getElementById("adm-iname").value,
-          price: Number(document.getElementById("adm-iprice").value),
-          image: document.getElementById("adm-iimg").value || "🔫",
-          weight: Number(document.getElementById("adm-iweight").value || 5)
-        })
-      });
-      showResultModal(true, "Предмет добавлен!", "Скин успешно добавлен в кейс.", "🔫");
+      const data = await res.json();
+      showResultModal(true, "Итоги подведены!", "Призы выданы (" + data.winners_count + " победителям), счётчик недели обнулён.", "🏆");
       initApp();
     }
 
