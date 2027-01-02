@@ -587,33 +587,40 @@ async def api_admin_delete_case(request: Request):
 async def api_admin_reward_top(request: Request):
     data = await request.json()
     if int(data.get("admin_id", 0)) != ADMIN_ID:
-        raise HTTPException(status_code=403)
+        raise HTTPException(status_code=403, detail="Access denied")
 
     prizes = [5000.0, 2500.0, 1000.0]
     conn = get_db()
     cur = conn.cursor()
     cur.execute("""
-        SELECT user_id, username, first_name, COALESCE(weekly_donated, 0) as donated
+        SELECT user_id, username, first_name, COALESCE(weekly_donated, 0) AS w_don
         FROM users
         WHERE COALESCE(weekly_donated, 0) > 0
-        ORDER BY donated DESC
+        ORDER BY w_don DESC
         LIMIT 3
     """)
-        winners = cur.fetchall()
+    winners = cur.fetchall()
     rewarded = []
 
     for idx, w in enumerate(winners):
         prize = prizes[idx]
-        uid = w["user_id"] if isinstance(w, dict) else w[0]
-        uname = (w["username"] if isinstance(w, dict) else w[1]) or f"ID {uid}"
+        uid = w["user_id"] if isinstance(w, dict) or hasattr(w, "keys") else w[0]
+        uname = (w["username"] if isinstance(w, dict) or hasattr(w, "keys") else w[1]) or ""
+        fname = (w["first_name"] if isinstance(w, dict) or hasattr(w, "keys") else w[2]) or "Игрок"
 
         cur.execute("UPDATE users SET balance = COALESCE(balance, 0) + ? WHERE user_id = ?", (prize, uid))
-        rewarded.append({"place": idx + 1, "user_id": uid, "username": uname, "prize": prize})
+        rewarded.append({
+            "place": idx + 1,
+            "user_id": uid,
+            "username": uname,
+            "first_name": fname,
+            "prize": prize
+        })
 
         try:
             await bot.send_message(
                 uid,
-                f"🏆 <b>Поздравляем!</b> Вы заняли <b>{idx + 1}-е место</b> в недельном топе донатеров FOUNDER CASE!\n"
+                f"🏆 <b>Поздравляем!</b> Вы заняли <b>{idx + 1}-е место</b> в топе донатеров недели FOUNDER CASE!\n"
                 f"🎁 Ваш приз: <b>{int(prize)} UC</b> уже зачислен на баланс.",
                 parse_mode="HTML"
             )
@@ -625,3 +632,21 @@ async def api_admin_reward_top(request: Request):
     conn.close()
 
     return {"ok": True, "rewarded": rewarded}
+
+
+async def main():
+    init_db()
+    await bot.delete_webhook(drop_pending_updates=True)
+
+    port = int(os.environ.get("PORT", 10000))
+    config = uvicorn.Config(app, host="0.0.0.0", port=port, log_level="info")
+    server = uvicorn.Server(config)
+
+    await asyncio.gather(
+        server.serve(),
+        dp.start_polling(bot)
+    )
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
