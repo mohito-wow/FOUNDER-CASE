@@ -171,7 +171,7 @@ async def cmd_start(message: types.Message):
         ref_id
     )
 
-    manager_url = "https://t.me/founder_case_support
+    manager_url = "https://t.me/founder_case_support"
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🎰 ОТКРЫТЬ FOUNDER CASE", web_app=WebAppInfo(url=WEBAPP_URL))],
         [InlineKeyboardButton(text="👨‍💻 Менеджер / Пополнение", url=manager_url)]
