@@ -1140,6 +1140,12 @@
     </div>
   </div>
   <script>
+        window.onerror = function(msg, url, line) {
+      alert("JS ошибка на строке " + line + ": " + msg);
+    };
+        window.onerror = function(msg, url, line) {
+      alert("JS ошибка на строке " + line + ": " + msg);
+    };
     const tg = window.Telegram.WebApp;
     tg.expand();
 
